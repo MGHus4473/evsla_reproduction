@@ -4,7 +4,7 @@
 1. 读取 16 个天线坐标，并按配置生成左右镜像对称轴；默认使用 1-9 连线。
 2. 构造 MIDA 风格的二维头颅横截面、目标异常区域和频域 S 参数。
 3. 将频域信号转到时域，计算镜像统计场的多变量距离相关 dCorr。
-4. 结合 EVSLA 统计场支持域和频域残差匹配反投影，生成更集中的成像结果。
+4. 将 EVSLA 镜像统计场的不相似度映射回成像区域，生成论文式统计场图像。
 
 说明：论文原实验依赖 CST 和三维 MIDA 头模源文件，本仓库没有这些源文件。
 因此这里复现的是 EVSLA 的成像流程和参数设置，而不是原 CST 全波求解器的逐点结果。
@@ -102,11 +102,12 @@ class ExperimentConfig:
     field_score_mad_multiplier: float = 1.5
     channel_score_mad_multiplier: float = 0.0
 
-    # 显示图的幂次压缩参数，用来抑制弱背景并突出定位峰值。
+    # EVSLA 统计场显示参数；场内路径宽度用于把区域级统计场细分到像素级。
     display_power: float = 1.8
     display_floor_percentile: float = 0.0
     backprojection_power: float = 2.60
     support_prior_weight: float = 0.08
+    field_path_width_m: float = 0.020
     point_backprojection_power: float = 6.0
     random_seed: int = 20260630
 
@@ -234,6 +235,7 @@ REAL_DATA_CONFIG_DEFAULTS: dict[str, object] = {
     "display_floor_percentile": 0.0,
     "backprojection_power": 2.0,
     "support_prior_weight": 0.12,
+    "field_path_width_m": 0.020,
     "point_backprojection_power": 4.0,
 }
 REAL_DATA_CONFIG_KEYS = set(REAL_DATA_CONFIG_DEFAULTS)
@@ -1039,7 +1041,7 @@ def generate_fields(
         if a_max - a_min < config.pixel_size_m * 2:
             continue
 
-        # 统计场多边形只描述 EVSLA 的粗支持域；最终亮区还要由残差反投影收缩。
+        # 统计场多边形就是 EVSLA 成像的空间支持域。
         neg_poly = half_field_polygon(a_min, a_max, -1.0, phantom)
         pos_poly = neg_poly.copy()
         pos_poly[:, 1] *= -1.0
@@ -2161,6 +2163,7 @@ def display_response_image(image: np.ndarray, head_mask: np.ndarray, config: Exp
             shaped = np.where(shaped >= floor, shaped, 0.0)
 
     if config.display_power > 0:
+        shaped = np.clip(shaped, 0.0, 1.0)
         shaped = shaped**config.display_power
 
     display = np.full_like(image, np.nan, dtype=float)
@@ -2181,20 +2184,20 @@ def reconstruct_image(
     measured_spectrum: dict[tuple[int, int], np.ndarray],
     phantom: PhantomConfig,
 ) -> tuple[np.ndarray, np.ndarray, list[FieldCandidate]]:
-    """由 EVSLA 统计场和频域残差重建异常图像。
+    """按论文 EVSLA 思路由镜像统计场生成异常图像。
 
-    原 EVSLA 统计场给出的是一个较粗的空间支持域，直接显示会形成过大的亮色区域。
-    当前实现先选取 top 统计场得到异常侧和候选通道，再对所有通道的频域残差做
-    时延匹配反投影。最终图像由残差反投影主导，统计场只作为轻量支持约束，
-    以提高中心定位并收缩亮区面积。
+    EVSLA 的主成像量来自左右镜像统计场的 dCorr 不相似度，而不是点目标相位
+    反投影。统计场本身是区域级判断；如果把整块多边形等权点亮，会在 16 天线
+    几何中形成过宽的三角/四边形亮带。这里仍以统计场分数为主，但用场内通道
+    残差和双站连线灵敏度把该区域级分数分配到更可能解释异常的像素。
     """
 
     selected = select_reconstruction_fields(ranked_fields, config)
-    point_scores = np.zeros(points_local.shape[0], dtype=float)
-    support_scores = np.zeros(points_local.shape[0], dtype=float)
-    selected_channel_scores: dict[tuple[int, int], float] = {}
+    field_scores = np.zeros(points_local.shape[0], dtype=float)
+    support_floor = float(np.clip(config.support_prior_weight, 0.0, 1.0))
+    path_width = max(float(config.field_path_width_m), 0.0)
     for field in selected:
-        # 统计场支持域：只累加被判定为异常侧的半侧多边形。
+        # 只把被判定为异常的一侧镜像区域写入图像。
         polygon = (
             field.negative_polygon_local
             if field.chosen_side == "negative"
@@ -2202,57 +2205,37 @@ def reconstruct_image(
         )
         mask = polygon_mask(points_local, polygon)
         if np.any(mask):
-            support_scores[mask] += field.anomaly_score
-        if field.chosen_side == "negative":
-            channels = field.side_channels
-            channel_residual_scores = field.side_channel_scores
-        else:
-            channels = field.mirror_channels
-            channel_residual_scores = field.mirror_channel_scores
-        normalized_scores = normalize_scores(channel_residual_scores)
-        for channel, channel_score in zip(channels, normalized_scores):
-            selected_channel_scores[channel] = selected_channel_scores.get(channel, 0.0) + field.anomaly_score * float(channel_score)
+            if field.chosen_side == "negative":
+                channels = field.side_channels
+                channel_scores = field.side_channel_scores
+            else:
+                channels = field.mirror_channels
+                channel_scores = field.mirror_channel_scores
 
-    # 每条双站通道的全局权重来自按背景幅度归一化的残差能量；真实数据可用 MAD 筛掉弱残差通道。
-    channel_scores = relative_channel_residual_scores(reference_spectrum, measured_spectrum)
-    channel_scores, _ = filter_channel_scores_by_mad(channel_scores, config.channel_score_mad_multiplier)
-    channel_scores = normalize_channel_scores(channel_scores)
-    for channel, score in selected_channel_scores.items():
-        channel_scores[channel] = channel_scores.get(channel, 0.0) * (1.0 + 0.20 * score)
+            if path_width > 0:
+                local_weight = channel_path_weight(
+                    points_local,
+                    channels,
+                    channel_scores,
+                    antennas_local,
+                    width_m=path_width,
+                )
+                max_weight = float(np.max(local_weight, initial=0.0))
+                if max_weight > 0:
+                    local_weight = local_weight / max_weight
+                else:
+                    local_weight = np.ones(points_local.shape[0], dtype=float)
+            else:
+                local_weight = np.ones(points_local.shape[0], dtype=float)
 
-    # 匹配反投影：假设每个网格点都是潜在散射中心，计算该点对应双程相位是否能解释残差。
-    total_channel_weight = 0.0
-    for channel, channel_score in channel_scores.items():
-        if channel_score <= 1e-9:
-            continue
-        residual = measured_spectrum[channel] - reference_spectrum[channel]
-        response = matched_channel_response(
-            points_local, channel, antennas_local, frequencies, residual, phantom
-        )
-        point_scores += channel_score * response
-        total_channel_weight += channel_score
-    if total_channel_weight > 0:
-        point_scores /= total_channel_weight
-
-    # 支持域只提供轻量先验，防止粗统计场本身把整块区域照亮。
-    support = np.divide(
-        support_scores,
-        np.max(support_scores) if np.max(support_scores, initial=0.0) > 0 else 1.0,
-        out=np.zeros_like(support_scores),
-        where=True,
-    )
-    response = np.divide(
-        point_scores,
-        np.max(point_scores) if np.max(point_scores, initial=0.0) > 0 else 1.0,
-        out=np.zeros_like(point_scores),
-        where=True,
-    )
-    support_weight = min(max(config.support_prior_weight, 0.0), 1.0)
-    point_image = (response**config.backprojection_power) * ((1.0 - support_weight) + support_weight * support)
+            # 色条标注为 squared dissimilarity，因此先对已归一化不相似度平方；
+            # support_floor 保留区域级统计场底色，避免真实数据被路径权重过度压黑。
+            field_weight = support_floor + (1.0 - support_floor) * local_weight
+            field_scores[mask] += max(float(field.anomaly_score), 0.0) ** 2 * field_weight[mask]
 
     # 按论文设置做 5 像素移动平均；掩膜外保持 NaN，方便绘图透明显示。
     image = np.full(head_mask.shape, np.nan, dtype=float)
-    image[head_mask] = point_image
+    image[head_mask] = field_scores
     filled = np.nan_to_num(image, nan=0.0)
     smoothed = uniform_filter(filled, size=config.smoothing_pixels, mode="nearest")
     smoothed_counts = uniform_filter(head_mask.astype(float), size=config.smoothing_pixels, mode="nearest")
@@ -2404,7 +2387,8 @@ def channel_path_weight(
 ) -> np.ndarray:
     """按通道几何路径生成空间权重。
 
-    该函数保留为调试和对照用途；当前主重建流程使用 `matched_channel_response`。
+    EVSLA 主重建用它做统计场内部的空间分配；它只使用通道几何和通道残差权重，
+    不执行 `tx -> point -> rx` 相位匹配，因此不同于点目标反投影。
     """
 
     if points_local.size == 0:
@@ -2804,7 +2788,7 @@ def run_experiment(
             "The article's simulation sampled 1001 frequency points; this reproduction keeps 1001 points but uses the requested 2.0-5.5 GHz band.",
             "The symmetry axis is generated from the run configuration; the default is the line connecting antenna 1 and antenna 9.",
             "Antennas that lie on the selected axis are included through axis-anchored triangular mirror fields when such fields exist.",
-            "The display image multiplies EVSLA statistical-field support with frequency-domain residual matched response to avoid broad bright regions from field support alone.",
+            "The EVSLA display image maps statistical-field squared dissimilarity onto selected anomaly-side regions and distributes it inside each field with channel-path consistency.",
         ],
     }
 
@@ -2946,7 +2930,7 @@ def run_real_data_experiment(
     2. 将成像椭圆设置为圆形，半径等于天线阵列最大半径。
     3. 优先使用上传的一个或多个背景文件求平均参考；没有背景文件时才使用均匀背景模型。
     4. 按互易性误差决定每个 `(tx, rx)` 与 `(rx, tx)` 是否合并。
-    5. 按重建模式输出图像：`evsla` 复用统计场排序和残差反投影；`point`
+    5. 按重建模式输出图像：`evsla` 使用论文式统计场成像；`point`
        使用自由空间点散射反投影，适合单点合成数据。
     """
 

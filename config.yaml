@@ -5,20 +5,24 @@ real_data:
   # 真实数据固定 8 个频点，平滑保持论文中的 5 像素移动平均。
   smoothing_pixels: 5
 
-  # EVSLA 统计场选择。增加参与场数量可以减少局部过度抑制。
+  # EVSLA 统计场选择。增加参与场数量会扩大统计场覆盖范围。
   top_fields: 16
   adaptive_top_fields: true
   max_adaptive_top_fields: 16
   field_score_mad_multiplier: 1.5
 
-  # 0 表示不按 MAD 剪掉弱残差通道；真实出血数据默认保留全部有效通道。
+  # 仅点目标反投影对照模式使用；EVSLA 统计场模式不使用通道残差筛选。
   channel_score_mad_multiplier: 0.0
 
   # 显示图参数。display_floor_percentile=0 表示不裁掉低分位区域。
   display_power: 1.2
   display_floor_percentile: 0.0
 
-  # 反投影参数。幂次越大，光斑越小；support_prior_weight 越大，统计场支持域影响越强。
+  # EVSLA 统计场内部定位参数。
+  # support_prior_weight 保留统计场均匀底色；field_path_width_m 控制双站通道路径权重宽度。
   backprojection_power: 2.0
   support_prior_weight: 0.12
+  field_path_width_m: 0.020
+
+  # 仅点目标反投影对照模式使用。
   point_backprojection_power: 4.0

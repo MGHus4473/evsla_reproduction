@@ -143,7 +143,7 @@
     els.axisAntennaA.value = String(axisAntennas[0] || 1);
     els.axisAntennaB.value = String(axisAntennas[1] || 9);
     els.realBackgroundEps.value = formatInput(data.phantom.healthy_brain_relative_permittivity, 1);
-    els.realReconstructionMode.value = data.real_data?.reconstruction_mode || "point";
+    els.realReconstructionMode.value = data.real_data?.reconstruction_mode || "evsla";
     els.freqMin.value = formatInput(data.config.frequency_min_hz / 1e9, 1);
     els.freqMax.value = formatInput(data.config.frequency_max_hz / 1e9, 1);
     els.freqPoints.value = String(data.config.frequency_points);
@@ -211,7 +211,7 @@
           ]
         : [
             ["dCorr 统计", "生成半侧四天线和轴锚定三角镜像统计场，计算左右侧多变量距离相关。"],
-            ["反投影", "用真实测量残差做时延匹配反投影，并输出成像结果。"],
+            ["统计场成像", "把 top 统计场的不相似度写入异常侧镜像区域，并做 5 像素平滑。"],
           ];
     const process =
       resultData.mode === "real_data"
@@ -234,7 +234,7 @@
       ["时域转换", "对每条 S 参数做 IFFT，得到论文 EVSLA 使用的时域信号。"],
       ["dCorr 统计", "生成半侧四天线和轴锚定三角镜像统计场，计算左右侧多变量距离相关。"],
       ["残差校准", "用参考场残差决定异常侧和 top 统计场，降低阵列非完美镜像误差。"],
-      ["反投影", "用异常通道频域残差做时延匹配反投影，并做 5 像素平滑。"],
+      ["统计场成像", "将 top 镜像统计场的不相似度映射到异常侧区域，并做 5 像素平滑。"],
     ];
     els.processSteps.innerHTML = process
       .map(

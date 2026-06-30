@@ -36,7 +36,7 @@ EVSLA/
 6. 为每个异常场景合成参考 S 参数和异常 S 参数。
 7. 将频域 S 参数转为时域信号。
 8. 计算每个统计场的 dCorr 和异常分数。
-9. 结合 top 统计场和频域残差匹配反投影生成图像。
+9. 将 top 统计场的不相似度映射到异常侧区域生成图像。
 10. 渲染 PNG，保存 NPZ，计算指标。
 11. 写出 `evsla_summary.json` 和 `frontend/evsla_results.js`。
 
@@ -76,9 +76,10 @@ EVSLA/
 - `top_fields = 30`。
 - `display_power = 1.8`。
 - `display_floor_percentile = 0.0`：显示图低值地板；真实数据默认不裁剪低分位区域。
-- `backprojection_power = 2.6`：EVSLA 统计场模式的反投影幂次。
-- `support_prior_weight = 0.08`：统计场支持域对反投影图的权重。
-- `point_backprojection_power = 6.0`：点目标反投影模式的幂次。
+- `backprojection_power = 2.6`：兼容旧配置，EVSLA 统计场模式不再使用。
+- `support_prior_weight = 0.08`：统计场内部成像的均匀支持比例。
+- `field_path_width_m = 0.020`：统计场内部通道路径权重宽度，单位 m。
+- `point_backprojection_power = 6.0`：点目标反投影对照模式的幂次。
 - `random_seed = 20260630`。
 - `axis_mode = "line"`：默认使用两个天线的连线；`"center"` 表示阵列中心到两个天线中点的轴。
 - `axis_antennas = (1, 9)`：默认对称轴参考天线。
@@ -93,9 +94,10 @@ EVSLA/
 
 - `smoothing_pixels`：显示前移动平均平滑窗口。
 - `top_fields`、`adaptive_top_fields`、`max_adaptive_top_fields`、`field_score_mad_multiplier`：EVSLA 统计场选择。
-- `channel_score_mad_multiplier`：通道残差 MAD 筛选；`0` 表示不筛选弱残差通道。
+- `channel_score_mad_multiplier`：仅点目标反投影对照模式使用的通道残差 MAD 筛选。
 - `display_power`、`display_floor_percentile`：显示图增强和低值地板。
-- `backprojection_power`、`support_prior_weight`、`point_backprojection_power`：反投影与统计场支持域权重。
+- `field_path_width_m`、`support_prior_weight`：EVSLA 统计场内部像素分配参数。
+- `point_backprojection_power`：点目标反投影对照模式的幂次。
 
 当前默认真实数据策略是连续响应显示，不再按连通域删除区域。`display_floor_percentile` 设置过高会造成大面积黑区，应谨慎使用。
 
@@ -315,37 +317,38 @@ anomaly_score = 0.70 * pair_dissimilarity + 0.30 * side_dissimilarity
 
 ## 图像重建实现
 
-### 为什么加入匹配反投影
+### 论文式统计场成像
 
-EVSLA 统计场是区域级判断。若直接把 top 统计场叠加显示，亮色区域会覆盖较大四边形，不适合与真实圆形目标对照。当前版本保留统计场用于“异常侧和通道选择”，但最终亮区主要由频域残差匹配反投影决定。
+EVSLA 统计场是区域级判断。若把整个异常侧多边形等权点亮，16 天线几何下容易形成过宽三角或四边形亮带。当前 `evsla` 模式仍以镜像统计场 dCorr 不相似度为主，不使用频域残差相位匹配反投影；但在每个统计场内部用参与通道的残差权重和双站连线灵敏度分配像素亮度。点目标反投影仍保留为独立对照模式，不属于 EVSLA 主算法。
 
 ### `reconstruct_image()`
 
 主要步骤：
 
-1. 取 `ranked_fields[:top_fields]`。
-2. 将这些统计场的异常侧多边形累加为 `support_scores`。
-3. 根据 top 统计场中的通道残差能量，为相关通道增加轻微权重。
-4. 计算所有通道的频域残差能量。
-5. 对每个通道调用 `matched_channel_response()`。
-6. 按通道权重累加网格点响应。
-7. 将响应归一化，和 EVSLA 支持域轻量相乘。
-8. 写回二维图像网格。
-9. 使用 5 像素移动平均平滑。
-10. 生成 `ev_image` 和 `display_image`。
+1. 用 `select_reconstruction_fields()` 选择参与成像的 top 统计场。
+2. 对每个统计场取被判定为异常侧的多边形。
+3. 从异常侧通道残差得到场内通道权重。
+4. 用 `channel_path_weight()` 计算像素到这些双站通道连线的空间一致性。
+5. 将该统计场的归一化不相似度平方按场内权重写入多边形内部像素。
+6. 多个统计场重叠时分数累加，表示多个非对称统计场共同支持该区域。
+7. 写回二维图像网格。
+8. 使用 5 像素移动平均平滑。
+9. 生成 `ev_image` 和 `display_image`。
 
 关键公式：
 
 ```text
-point_image = response^2.60 * (0.92 + 0.08 * support)
+path_weight = channel_path_weight(...)
+field_weight = support_prior_weight + (1 - support_prior_weight) * normalize(path_weight)
+field_image[pixels in anomaly polygon] += anomaly_score^2 * field_weight
 display_image = normalize(smoothed)^display_power
 ```
 
-`support` 只占 8% 的乘性调节，避免大面积统计场直接变成高亮区域。
+这里的 `anomaly_score` 已经由 dCorr 不相似度归一化得到，因此最终 color bar 表示归一化后的场约束 squared dissimilarity。`channel_path_weight()` 不使用 `tx -> point -> rx` 的频域相位匹配，所以它不是点目标反投影。
 
 ### `matched_channel_response()`
 
-对每个候选网格点：
+该函数仅用于 `point` 对照模式，不参与 EVSLA 统计场成像。对每个候选网格点：
 
 1. 计算 `tx -> point -> rx` 路径长度。
 2. 根据血液介电常数估计传播速度。
@@ -452,9 +455,9 @@ EVSLA/results/runs/<运行编号>/
 EVSLA/results/real_runs/<运行编号>/
 ```
 
-真实数据可以同时上传多个背景 `.txt/.mat` 文件。后端会用同一解析规则读取背景文件，并逐通道、逐频点求平均作为参考谱；未上传背景时才使用“背景 εr”生成均匀脑背景参考谱。背景 εr 只要求为大于 0 的有限数字，因此真空背景可填 1。随后程序计算每个天线对的正反向相对 RMS 互易性误差，只有误差低于 `reciprocity_threshold` 时才把 `(tx, rx)` 和 `(rx, tx)` 合并，否则保留两个方向分别参与 dCorr 和反投影。参考谱最后会按每个成像通道用复数比例校准到测量谱尺度。真实数据模式的成像半径自动取天线局部坐标最大半径，即与天线半径相同。
+真实数据可以同时上传多个背景 `.txt/.mat` 文件。后端会用同一解析规则读取背景文件，并逐通道、逐频点求平均作为参考谱；未上传背景时才使用“背景 εr”生成均匀脑背景参考谱。背景 εr 只要求为大于 0 的有限数字，因此真空背景可填 1。随后程序计算每个天线对的正反向相对 RMS 互易性误差，只有误差低于 `reciprocity_threshold` 时才把 `(tx, rx)` 和 `(rx, tx)` 合并，否则保留两个方向分别参与 dCorr。参考谱最后会按每个成像通道用复数比例校准到测量谱尺度。真实数据模式的成像半径自动取天线局部坐标最大半径，即与天线半径相同。
 
-真实数据重建支持两种模式。`evsla` 模式调用 `score_fields()` 和 `reconstruct_image()`，保留镜像统计场排序、统计场支持域和残差匹配反投影。`point` 模式调用 `reconstruct_point_scatter_image()`，关闭统计场支持域和线段灵敏度，只用背景差分残差与 `tx -> 候选点 -> rx` 双程自由空间相位做匹配；该模式用于自由空间单点合成数据，例如 `EVSLA/仿真数据/parameter_sweep_2.txt` 与 `parameter_sweep_empty.txt`。
+真实数据重建支持两种模式。`evsla` 模式调用 `score_fields()` 和 `reconstruct_image()`，按论文式统计场不相似度成像，并在统计场内部按通道路径一致性分配像素亮度。`point` 模式调用 `reconstruct_point_scatter_image()`，关闭统计场支持域和线段灵敏度，只用背景差分残差与 `tx -> 候选点 -> rx` 双程自由空间相位做匹配；该模式用于自由空间单点合成数据对照。
 
 真实数据模式不安放仿真出血/缺血目标，也不会使用前端“异常目标（仿真）”中的位置和直径参数。输出指标中的定位误差和 size_factor 为 `null`，前端显示为 `--`；图中显示成像结果和天线几何。若使用 `evsla` 模式，还会叠加 EVSLA top 统计场。
 
@@ -535,8 +538,6 @@ colorbar_high_color: str = "#fff2a8"
 
 - `display_power`：越大越压低弱背景。
 - `top_fields`：影响统计场支持域范围。
-- `point_image = response**2.60 * (0.92 + 0.08 * support)` 中的反投影幂次和支持域权重。
-- `matched_channel_response()` 中的线段灵敏度宽度 `0.018`。
 - `image_metrics()` 中的亮区阈值 `0.70 * max(image)`。
 
 修改这些参数会影响显示效果和指标，应在 `results/evsla_summary.json` 中记录对比。
@@ -545,7 +546,7 @@ colorbar_high_color: str = "#fff2a8"
 
 - 如果目标标注和图像整体错位，检查 `symmetry_axis_from_antennas()` 和 `to_local()`。
 - 如果左右侧异常判断反了，检查 `mirror_mapping()` 和 `chosen_side`。
-- 如果亮区过大，检查 `support` 权重、反投影幂次和 `display_power`。
+- 如果亮区过大，检查 `top_fields`、`adaptive_top_fields` 和 `display_power`。
 - 如果 dCorr 全部接近 1，检查异常散射强度、目标位置是否接近有效通道路径。
 - 如果结果不可重复，检查 `random_seed` 和 `stable_key_int()` 是否被改动。
 - 如果前端没有数据，先确认 `frontend/evsla_results.js` 是否由脚本重新生成。
