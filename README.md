@@ -57,7 +57,7 @@ EVSLA/results/real_runs/<运行编号>/
 
 - `display_power`：越大越突出峰值，光斑越小。
 - `display_floor_percentile`：大于 0 时裁掉低分位弱响应；设置过高会造成大片黑区。
-- `top_fields`、`max_adaptive_top_fields`：参与真实数据重建的统计场数量。
+- `top_fields`、`max_adaptive_top_fields`：参与真实数据重建的统计场数量；当前默认固定使用 top 30。
 - `field_path_width_m`：统计场内部通道路径权重宽度；越大亮区越宽。
 - `support_prior_weight`：保留统计场均匀支持的比例；越大越接近整块统计场显示。
 - `compact_focus_sigma_m`：紧凑异常量斑宽度；越小越集中。

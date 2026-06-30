@@ -8,6 +8,7 @@
   }
 
   let resultData = initialData;
+  const TOP_FIELD_DISPLAY_LIMIT = 30;
 
   const state = {
     scenarioIndex: 0,
@@ -285,7 +286,7 @@
       return;
     }
     els.fieldList.innerHTML = scenario.top_fields
-      .slice(0, 6)
+      .slice(0, TOP_FIELD_DISPLAY_LIMIT)
       .map((field) => {
         const side = field.chosen_side === "negative" ? "negative side" : "positive side";
         const channelText = field.channels.map((pair) => pair.join("-")).join(", ");
@@ -1122,9 +1123,9 @@
   function drawFieldPolygons(ctx, toCanvas, scenario) {
     // 浅蓝区域表示 top 统计场的实际几何支持域；轴锚定三角场会显示为三角形。
     ctx.save();
-    scenario.top_fields.slice(0, 5).forEach((field, index) => {
+    scenario.top_fields.slice(0, TOP_FIELD_DISPLAY_LIMIT).forEach((field, index) => {
       if (!field.polygon_local_cm || field.polygon_local_cm.length < 3) return;
-      const alpha = 0.18 - index * 0.02;
+      const alpha = Math.max(0.045, 0.18 - index * 0.006);
       const points = field.polygon_local_cm.map((point) => toCanvas([point[0] / 100, point[1] / 100]));
       ctx.beginPath();
       points.forEach((point, pointIndex) => {
@@ -1148,8 +1149,8 @@
     // 橙色线段表示 top 统计场中被判定异常侧的双站通道。
     ctx.save();
     ctx.lineWidth = 1.8;
-    scenario.top_fields.slice(0, 5).forEach((field, index) => {
-      const alpha = 0.48 - index * 0.055;
+    scenario.top_fields.slice(0, TOP_FIELD_DISPLAY_LIMIT).forEach((field, index) => {
+      const alpha = Math.max(0.08, 0.48 - index * 0.014);
       ctx.strokeStyle = `rgba(217, 93, 57, ${alpha})`;
       const channels = field.chosen_side === "negative" ? field.channels : field.mirror_channels;
       channels.forEach((pair) => {

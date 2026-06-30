@@ -229,9 +229,9 @@ def default_scenarios() -> list[Scenario]:
 REAL_DATA_CONFIG_DEFAULTS: dict[str, object] = {
     # 真实数据默认使用连续响应图，不再删除连通域。
     "smoothing_pixels": 5,
-    "top_fields": 16,
-    "adaptive_top_fields": True,
-    "max_adaptive_top_fields": 16,
+    "top_fields": 30,
+    "adaptive_top_fields": False,
+    "max_adaptive_top_fields": 30,
     "field_score_mad_multiplier": 1.5,
     "channel_score_mad_multiplier": 0.0,
     "display_power": 1.2,
@@ -2795,7 +2795,7 @@ def run_experiment(
                             * 100.0
                         ).tolist(),
                     }
-                    for field in selected[:8]
+                    for field in selected
                 ],
                 "runtime_s": time.perf_counter() - start,
             }
@@ -3200,7 +3200,7 @@ def run_real_data_experiment(
                     * 100.0
                 ).tolist(),
             }
-            for field in selected[:8]
+            for field in selected
         ],
         "runtime_s": runtime_s,
     }

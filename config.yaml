@@ -5,10 +5,10 @@ real_data:
   # 真实数据固定 8 个频点，平滑保持论文中的 5 像素移动平均。
   smoothing_pixels: 5
 
-  # EVSLA 统计场选择。增加参与场数量会扩大统计场覆盖范围。
-  top_fields: 16
-  adaptive_top_fields: true
-  max_adaptive_top_fields: 16
+  # EVSLA 统计场选择。默认固定使用 top 30 个统计场参与成像，避免自适应阈值把有效区域压缩到少量三角场。
+  top_fields: 30
+  adaptive_top_fields: false
+  max_adaptive_top_fields: 30
   field_score_mad_multiplier: 1.5
 
   # 仅点目标反投影对照模式使用；EVSLA 统计场模式不使用通道残差筛选。
