@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EVSLA 16 天线复现实验</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Brankovic et al. 2020 reproduction</p>
+          <h1>EVSLA 16 天线脑异常定位仿真</h1>
+        </div>
+        <div class="run-status">
+          <span id="runtime">--</span>
+          <span>1001 samples</span>
+          <span>2.0-5.5 GHz</span>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <aside class="scenario-rail" aria-label="scenario list">
+          <div class="rail-title">场景</div>
+          <div id="scenarioList" class="scenario-list"></div>
+        </aside>
+
+        <section class="result-pane">
+          <div class="image-toolbar">
+            <div>
+              <p id="scenarioKind" class="eyebrow">--</p>
+              <h2 id="scenarioTitle">--</h2>
+            </div>
+            <div class="metric-row compact">
+              <div>
+                <span>定位误差</span>
+                <strong id="metricError">--</strong>
+              </div>
+              <div>
+                <span>尺寸因子</span>
+                <strong id="metricSize">--</strong>
+              </div>
+              <div>
+                <span>峰值</span>
+                <strong id="metricPeak">--</strong>
+              </div>
+            </div>
+          </div>
+          <figure class="result-figure">
+            <img id="resultImage" alt="EVSLA reconstructed image" />
+          </figure>
+        </section>
+
+        <section class="side-pane">
+          <div class="panel">
+            <h3>几何</h3>
+            <canvas id="geometryCanvas" width="420" height="340"></canvas>
+          </div>
+          <div class="panel">
+            <h3>流程</h3>
+            <div id="processSteps" class="process-steps"></div>
+          </div>
+          <div class="panel">
+            <h3>Top 统计场</h3>
+            <div id="fieldList" class="field-list"></div>
+          </div>
+        </section>
+      </section>
+
+      <section class="parameter-strip">
+        <div>
+          <span>天线</span>
+          <strong id="paramAntennas">16</strong>
+        </div>
+        <div>
+          <span>对称轴</span>
+          <strong>1 -> 9</strong>
+        </div>
+        <div>
+          <span>候选统计场</span>
+          <strong id="paramFields">--</strong>
+        </div>
+        <div>
+          <span>参与融合</span>
+          <strong id="paramTopFields">--</strong>
+        </div>
+        <div>
+          <span>像素</span>
+          <strong id="paramPixel">--</strong>
+        </div>
+        <div>
+          <span>平滑</span>
+          <strong id="paramSmooth">--</strong>
+        </div>
+      </section>
+    </main>
+
+    <script src="./evsla_results.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
