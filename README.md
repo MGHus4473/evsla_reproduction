@@ -23,6 +23,21 @@ python EVSLA/evsla_reproduction.py
 EVSLA/frontend/index.html
 ```
 
+静态打开只能查看已有结果。要在前端调整头颅参数、异常位置、频率范围和采样点，并重新输出结果，需要启动交互式后端：
+
+```bash
+cd EVSLA
+python server.py --port 8010
+```
+
+浏览器访问：
+
+```text
+http://127.0.0.1:8010/frontend/index.html
+```
+
+前端点击“运行仿真”后，会在 `EVSLA/results/runs/<运行编号>/` 下生成新的 PNG、NPZ 和 `evsla_summary.json`。
+
 ## 当前核心参数
 
 - 天线数量：16。
@@ -32,7 +47,7 @@ EVSLA/frontend/index.html
 - 采样点数：1001，与论文仿真采样点数量一致。
 - 成像像素：3 mm。
 - 图像平滑：5 像素移动平均。
-- 候选统计场：最多 51 个；当前 16 天线几何实际生成 35 个有效四天线镜像统计场。
+- 候选统计场：最多 51 个；当前 16 天线几何实际生成 45 个有效镜像统计场，包括半侧四天线场和 1/9 号轴上天线锚定三角场。
 - 最终重建统计场：按分数取 top 30。
 - 头颅模型：二维 MIDA 风格椭圆横截面，axis 半轴 10 cm，left-right 半轴 8 cm。
 

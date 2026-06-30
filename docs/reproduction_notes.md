@@ -14,7 +14,7 @@ Brankovic et al., *Unsupervised Algorithm for Brain Anomalies Localization in El
 - 频率范围设置为 2.0-5.5 GHz。
 - 频率采样点数保持论文仿真的 1001 点。
 - 头颅尺寸保持论文横截面尺度：axis 方向约 20 cm，left-right 方向约 16 cm。
-- 增加静态前端，用于展示仿真流程、参数、成像图和 top 统计场。
+- 增加前端演示，用于展示仿真流程、参数、成像图和 top 统计场；通过 `server.py` 启动时可在页面中修改参数并重新输出结果。
 
 ## 论文参数与当前实现的对应关系
 
@@ -26,7 +26,7 @@ Brankovic et al., *Unsupervised Algorithm for Brain Anomalies Localization in El
 | 频率采样点 | 1001 | 1001 |
 | 论文频段 | 0.5-2.0 GHz | 按要求改为 2.0-5.5 GHz |
 | 天线数 | 14 | 16 |
-| 统计场 | 四天线镜像统计场 | 四天线镜像统计场 |
+| 统计场 | 四天线镜像统计场 | 半侧四天线镜像场 + 轴锚定三角镜像场 |
 | 像素大小 | 3 mm x 3 mm | 3 mm x 3 mm |
 | 平滑 | 5 像素移动平均 | 5 像素移动平均 |
 | 耦合介质 | 相对介电常数 45，电导率 0.1 S/m | 相同记录在 `PhantomConfig` |
@@ -79,10 +79,18 @@ Brankovic et al., *Unsupervised Algorithm for Brain Anomalies Localization in El
 | 成像像素大小 | 0.003 m |
 | 平滑窗口 | 5 像素 |
 | 候选统计场上限 | 51 |
-| 当前有效统计场数量 | 35 |
+| 当前有效统计场数量 | 45 |
 | 参与重建的 top 统计场 | 30 |
 | 显示图幂次增强 | 1.8 |
 | 随机种子 | 20260630 |
+
+交互式前端允许调整：
+
+- 头颅 axis 半轴：6.0-14.0 cm。
+- 头颅 left-right 半轴：5.0-12.0 cm。
+- 正常脑组织、出血区域、缺血区域相对介电常数。
+- 异常类型、直径、局部 axis 坐标、局部 left-right 坐标和对比强度。
+- 频率最小值、最大值和采样点数量；采样点数量限制为 8-1501，以控制 dCorr 计算量。
 
 ### 异常目标场景
 
@@ -108,18 +116,18 @@ Brankovic et al., *Unsupervised Algorithm for Brain Anomalies Localization in El
 
 ### 2. 生成镜像统计场
 
-`mirror_mapping()` 将每个天线关于 1-9 轴反射，再寻找最近的真实天线作为镜像天线。`generate_fields()` 从 `left-right < 0` 一侧枚举四天线组合，并生成对侧镜像组合。
+`mirror_mapping()` 将每个天线关于 1-9 轴反射，再寻找最近的真实天线作为镜像天线。`generate_fields()` 从 `left-right < 0` 一侧枚举四天线组合，并生成对侧镜像组合。同时，1 号和 9 号天线位于真实对称轴上，不能简单归入某一半侧；它们会作为轴上锚点，与一侧相邻天线对构成三角统计场，并映射到对侧三角统计场。
 
 每个统计场包含：
 
-- 一侧四个天线编号。
-- 镜像侧四个天线编号。
+- 一侧四个天线编号，或一个轴上天线加一侧相邻天线对。
+- 镜像侧对应天线编号。
 - 一侧有效双站通道。
 - 镜像侧双站通道。
-- 负侧统计场四边形。
-- 正侧统计场四边形。
+- 负侧统计场四边形或三角形。
+- 正侧统计场四边形或三角形。
 
-相邻天线通道会被过滤，以降低直达耦合过强对统计量的影响。统计场四边形的一条边贴在 1-9 对称轴上，另一条边贴近椭圆头颅边界。
+相邻天线通道会被过滤，以降低直达耦合过强对统计量的影响。半侧四天线统计场的一条边贴在 1-9 对称轴上，另一条边贴近椭圆头颅边界。轴锚定三角场使用实际天线三角形，例如 `1-8-7` 与 `1-10-11` 是关于 1-9 轴对称的一对区域。
 
 ### 3. 合成频域 S 参数
 
@@ -196,11 +204,11 @@ point_image = response^2.60 * (0.92 + 0.08 * EVSLA_support)
 
 | 场景 | 定位误差 | size_factor |
 | --- | ---: | ---: |
-| `hemorrhage_d50` | 0.67 cm | 0.17 |
-| `hemorrhage_d35` | 0.41 cm | 0.32 |
-| `hemorrhage_d20` | 0.24 cm | 0.83 |
-| `hemorrhage_d10` | 0.53 cm | 2.98 |
-| `ischemic_d35` | 0.50 cm | 0.30 |
+| `hemorrhage_d50` | 0.45 cm | 0.16 |
+| `hemorrhage_d35` | 0.16 cm | 0.30 |
+| `hemorrhage_d20` | 0.17 cm | 0.80 |
+| `hemorrhage_d10` | 0.36 cm | 3.09 |
+| `ischemic_d35` | 0.68 cm | 0.25 |
 
 1.0 cm 出血目标接近当前 3 mm 网格和 16 天线二维模型的分辨率下限，因此 `size_factor` 明显偏大；这是小目标成像中最敏感的场景。
 
@@ -211,6 +219,7 @@ point_image = response^2.60 * (0.92 + 0.08 * EVSLA_support)
 - `EVSLA/results/<scenario>.npz`：包含 `ev_image`、`display_image`、`axis_values`、`side_values`、`target_mask`。
 - `EVSLA/frontend/evsla_results.js`：将 summary 包装成 `window.EVSLA_RESULTS`，供静态前端读取。
 - `EVSLA/frontend/index.html`：前端入口。
+- `EVSLA/results/runs/<运行编号>/`：交互式前端每次重新仿真的输出目录。
 
 ## 局限性
 

@@ -15,10 +15,89 @@
         </div>
         <div class="run-status">
           <span id="runtime">--</span>
-          <span>1001 samples</span>
-          <span>2.0-5.5 GHz</span>
+          <span id="statusSamples">-- samples</span>
+          <span id="statusBand">-- GHz</span>
         </div>
       </header>
+
+      <section class="control-desk" aria-label="simulation controls">
+        <form id="runForm" class="control-form">
+          <div class="control-group">
+            <div class="group-title">异常目标</div>
+            <label>
+              <span>类型</span>
+              <select id="targetKind" name="targetKind">
+                <option value="hemorrhage">出血</option>
+                <option value="ischemic">缺血</option>
+              </select>
+            </label>
+            <label>
+              <span>直径 cm</span>
+              <input id="targetDiameter" name="targetDiameter" type="number" min="0.5" max="6" step="0.1" value="3.5" />
+            </label>
+            <label>
+              <span>axis 坐标 cm</span>
+              <input id="targetAxis" name="targetAxis" type="number" min="-9.5" max="9.5" step="0.1" value="2.8" />
+            </label>
+            <label>
+              <span>left-right cm</span>
+              <input id="targetSide" name="targetSide" type="number" min="-7.5" max="7.5" step="0.1" value="4.4" />
+            </label>
+            <label>
+              <span>对比强度</span>
+              <input id="targetContrast" name="targetContrast" type="number" min="0.1" max="1.5" step="0.01" value="0.88" />
+            </label>
+          </div>
+
+          <div class="control-group">
+            <div class="group-title">头颅参数</div>
+            <label>
+              <span>axis 半轴 cm</span>
+              <input id="headAxis" name="headAxis" type="number" min="6" max="14" step="0.1" value="10" />
+            </label>
+            <label>
+              <span>left-right 半轴 cm</span>
+              <input id="headWidth" name="headWidth" type="number" min="5" max="12" step="0.1" value="8" />
+            </label>
+            <label>
+              <span>正常脑 εr</span>
+              <input id="healthyEps" name="healthyEps" type="number" min="20" max="80" step="0.5" value="45" />
+            </label>
+            <label>
+              <span>出血 εr</span>
+              <input id="bloodEps" name="bloodEps" type="number" min="30" max="95" step="0.5" value="60" />
+            </label>
+            <label>
+              <span>缺血 εr</span>
+              <input id="ischemicEps" name="ischemicEps" type="number" min="15" max="65" step="0.5" value="34" />
+            </label>
+          </div>
+
+          <div class="control-group compact-controls">
+            <div class="group-title">采样</div>
+            <label>
+              <span>最小 GHz</span>
+              <input id="freqMin" name="freqMin" type="number" min="0.5" max="10" step="0.1" value="2.0" />
+            </label>
+            <label>
+              <span>最大 GHz</span>
+              <input id="freqMax" name="freqMax" type="number" min="0.6" max="12" step="0.1" value="5.5" />
+            </label>
+            <label>
+              <span>采样点</span>
+              <input id="freqPoints" name="freqPoints" type="number" min="8" max="1501" step="1" value="1001" />
+            </label>
+            <div class="run-actions">
+              <button id="runButton" type="submit">运行仿真</button>
+              <button id="resetButton" type="button">恢复默认</button>
+            </div>
+            <div class="run-message">
+              <strong id="runMessage">就绪</strong>
+              <a id="summaryLink" href="./evsla_results.js" target="_blank" rel="noreferrer">当前数据</a>
+            </div>
+          </div>
+        </form>
+      </section>
 
       <section class="workspace">
         <aside class="scenario-rail" aria-label="scenario list">

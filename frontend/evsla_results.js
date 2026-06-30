@@ -231,8 +231,8 @@ window.EVSLA_RESULTS = {
       "16": 2
     }
   },
-  "field_count_generated": 35,
-  "runtime_total_s": 44.39852598198922,
+  "field_count_generated": 45,
+  "runtime_total_s": 47.69891124498099,
   "scenarios": [
     {
       "key": "hemorrhage_d50",
@@ -253,178 +253,160 @@ window.EVSLA_RESULTS = {
           -0.04399999999999997
         ],
         "estimated_center_local_m": [
-          -0.031000238367686377,
-          -0.0446440617675289
+          -0.03134213156299665,
+          -0.04232799785208031
         ],
         "target_center_local_m": [
           -0.03,
           -0.038
         ],
-        "localization_error_cm": 0.6718930983641012,
-        "size_factor": 0.16501184499767735,
+        "localization_error_cm": 0.45313223831464045,
+        "size_factor": 0.16042818263663078,
         "peak_value": 1.0
       },
       "top_fields": [
         {
           "rank": 1,
-          "field_id": 34,
+          "field_id": 27,
           "chosen_side": "negative",
-          "dcor_left_right": 0.847342362434755,
-          "dcor_to_reference": 0.8474085189507913,
-          "residual_negative": 0.48400593809033876,
-          "residual_positive": 1.6152946436056173e-06,
+          "dcor_left_right": 0.668722801323211,
+          "dcor_to_reference": 0.6648113299685825,
+          "residual_negative": 1.2086836253040745,
+          "residual_positive": 3.195383188128069e-05,
           "anomaly_score": 1.0,
           "channels": [
             [
-              2,
+              1,
               6
             ],
             [
-              2,
+              1,
               7
-            ],
-            [
-              2,
-              8
-            ],
-            [
-              6,
-              8
             ]
           ],
           "mirror_channels": [
             [
-              12,
-              16
-            ],
-            [
-              11,
-              16
-            ],
-            [
-              10,
-              16
-            ],
-            [
-              10,
+              1,
               12
+            ],
+            [
+              1,
+              11
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -11.538,
+              0.0
+            ],
+            [
+              4.415,
+              -11.620999999999999
+            ],
+            [
+              8.158999999999999,
+              -9.120000000000001
             ]
           ]
         },
         {
           "rank": 2,
-          "field_id": 28,
+          "field_id": 11,
           "chosen_side": "negative",
-          "dcor_left_right": 0.8526355766059621,
-          "dcor_to_reference": 0.8526906989195202,
-          "residual_negative": 0.4032731921511621,
-          "residual_positive": 1.188453882211984e-06,
-          "anomaly_score": 0.9653434192849092,
+          "dcor_left_right": 0.6723200073663875,
+          "dcor_to_reference": 0.6735933421480792,
+          "residual_negative": 1.104643689733547,
+          "residual_positive": 0.0008791700552279478,
+          "anomaly_score": 0.9845010137962634,
           "channels": [
             [
-              2,
+              1,
               7
             ],
             [
-              2,
-              8
-            ],
-            [
-              3,
-              7
-            ],
-            [
-              3,
+              1,
               8
             ]
           ],
           "mirror_channels": [
             [
-              11,
-              16
+              1,
+              11
             ],
             [
-              10,
-              16
+              1,
+              10
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -11.538,
+              0.0
             ],
             [
-              11,
-              15
+              8.158999999999999,
+              -9.120000000000001
             ],
             [
-              10,
-              15
+              10.66,
+              -5.376
             ]
           ]
         },
         {
           "rank": 3,
-          "field_id": 33,
+          "field_id": 30,
           "chosen_side": "negative",
-          "dcor_left_right": 0.8839019149765196,
-          "dcor_to_reference": 0.88394285070439,
-          "residual_negative": 0.2982181790448531,
-          "residual_positive": 8.379462837696501e-07,
-          "anomaly_score": 0.7605312147199267,
+          "dcor_left_right": 0.7621550239244678,
+          "dcor_to_reference": 0.7621470121584571,
+          "residual_negative": 0.6411387202583735,
+          "residual_positive": 5.898414443725774e-07,
+          "anomaly_score": 0.7154366721803489,
           "channels": [
             [
-              2,
+              1,
               5
             ],
             [
-              2,
-              7
-            ],
-            [
-              2,
-              8
-            ],
-            [
-              5,
-              7
-            ],
-            [
-              5,
-              8
+              1,
+              6
             ]
           ],
           "mirror_channels": [
             [
-              13,
-              16
-            ],
-            [
-              11,
-              16
-            ],
-            [
-              10,
-              16
-            ],
-            [
-              11,
+              1,
               13
             ],
             [
-              10,
-              13
+              1,
+              12
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -11.538,
+              0.0
+            ],
+            [
+              0.0,
+              -12.5
+            ],
+            [
+              4.415,
+              -11.620999999999999
             ]
           ]
         },
         {
           "rank": 4,
-          "field_id": 19,
+          "field_id": 44,
           "chosen_side": "negative",
-          "dcor_left_right": 0.8874389888017734,
-          "dcor_to_reference": 0.8874930140765844,
-          "residual_negative": 0.24937112082697127,
-          "residual_positive": 1.5794712810812082e-06,
-          "anomaly_score": 0.7373324991516871,
+          "dcor_left_right": 0.847342362434755,
+          "dcor_to_reference": 0.8474085189507913,
+          "residual_negative": 0.48400593809033876,
+          "residual_positive": 1.6152946436056173e-06,
+          "anomaly_score": 0.4591291825223885,
           "channels": [
-            [
-              2,
-              5
-            ],
             [
               2,
               6
@@ -434,15 +416,15 @@ window.EVSLA_RESULTS = {
               7
             ],
             [
-              5,
-              7
+              2,
+              8
+            ],
+            [
+              6,
+              8
             ]
           ],
           "mirror_channels": [
-            [
-              13,
-              16
-            ],
             [
               12,
               16
@@ -452,78 +434,90 @@ window.EVSLA_RESULTS = {
               16
             ],
             [
-              11,
-              13
+              10,
+              16
+            ],
+            [
+              10,
+              12
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -10.0,
+              0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              10.0,
+              -0.0
+            ],
+            [
+              -10.0,
+              -0.0
             ]
           ]
         },
         {
           "rank": 5,
-          "field_id": 31,
+          "field_id": 12,
           "chosen_side": "negative",
-          "dcor_left_right": 0.8898276754287389,
-          "dcor_to_reference": 0.8898793671399975,
-          "residual_negative": 0.29713242740485424,
-          "residual_positive": 1.3842045938828047e-06,
-          "anomaly_score": 0.7216877066769689,
+          "dcor_left_right": 0.8484225825510251,
+          "dcor_to_reference": 0.8484733007772657,
+          "residual_negative": 0.3860982310877278,
+          "residual_positive": 5.397622981106371e-06,
+          "anomaly_score": 0.4558938492137738,
           "channels": [
             [
               2,
-              4
+              9
             ],
             [
-              2,
-              7
-            ],
-            [
-              2,
-              8
-            ],
-            [
-              4,
-              7
-            ],
-            [
-              4,
-              8
+              3,
+              9
             ]
           ],
           "mirror_channels": [
             [
-              14,
+              9,
               16
             ],
             [
-              11,
-              16
+              9,
+              15
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              11.538,
+              0.0
             ],
             [
-              10,
-              16
+              -10.66,
+              -5.376
             ],
             [
-              11,
-              14
-            ],
-            [
-              10,
-              14
+              -8.158999999999999,
+              -9.120000000000001
             ]
           ]
         },
         {
           "rank": 6,
-          "field_id": 27,
+          "field_id": 38,
           "chosen_side": "negative",
-          "dcor_left_right": 0.8959792619849084,
-          "dcor_to_reference": 0.8960283575513761,
-          "residual_negative": 0.3019590781811562,
-          "residual_positive": 1.3697921781678485e-06,
-          "anomaly_score": 0.6813909512788872,
+          "dcor_left_right": 0.8526355766059621,
+          "dcor_to_reference": 0.8526906989195202,
+          "residual_negative": 0.4032731921511621,
+          "residual_positive": 1.188453882211984e-06,
+          "anomaly_score": 0.4432173349496477,
           "channels": [
             [
               2,
-              6
+              7
             ],
             [
               2,
@@ -531,20 +525,16 @@ window.EVSLA_RESULTS = {
             ],
             [
               3,
-              6
+              7
             ],
             [
               3,
-              8
-            ],
-            [
-              6,
               8
             ]
           ],
           "mirror_channels": [
             [
-              12,
+              11,
               16
             ],
             [
@@ -552,28 +542,86 @@ window.EVSLA_RESULTS = {
               16
             ],
             [
-              12,
+              11,
               15
             ],
             [
               10,
               15
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -10.0,
+              0.0
             ],
             [
-              10,
-              12
+              10.0,
+              0.0
+            ],
+            [
+              10.0,
+              -0.0
+            ],
+            [
+              -10.0,
+              -0.0
             ]
           ]
         },
         {
           "rank": 7,
-          "field_id": 32,
+          "field_id": 31,
           "chosen_side": "negative",
-          "dcor_left_right": 0.8964612763640235,
-          "dcor_to_reference": 0.8965049596007769,
-          "residual_negative": 0.280720181340646,
-          "residual_positive": 1.297574643122152e-06,
-          "anomaly_score": 0.6782436921481069,
+          "dcor_left_right": 0.8768723884981261,
+          "dcor_to_reference": 0.8781447426065675,
+          "residual_negative": 0.1992126522277548,
+          "residual_positive": 5.32219036969646e-07,
+          "anomaly_score": 0.3692154277056921,
+          "channels": [
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          "mirror_channels": [
+            [
+              1,
+              14
+            ],
+            [
+              1,
+              13
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -11.538,
+              0.0
+            ],
+            [
+              -4.415,
+              -11.620999999999999
+            ],
+            [
+              0.0,
+              -12.5
+            ]
+          ]
+        },
+        {
+          "rank": 8,
+          "field_id": 43,
+          "chosen_side": "negative",
+          "dcor_left_right": 0.8839019149765196,
+          "dcor_to_reference": 0.88394285070439,
+          "residual_negative": 0.2982181790448531,
+          "residual_positive": 8.379462837696501e-07,
+          "anomaly_score": 0.34918207489711905,
           "channels": [
             [
               2,
@@ -581,7 +629,7 @@ window.EVSLA_RESULTS = {
             ],
             [
               2,
-              6
+              7
             ],
             [
               2,
@@ -589,10 +637,10 @@ window.EVSLA_RESULTS = {
             ],
             [
               5,
-              8
+              7
             ],
             [
-              6,
+              5,
               8
             ]
           ],
@@ -602,7 +650,7 @@ window.EVSLA_RESULTS = {
               16
             ],
             [
-              12,
+              11,
               16
             ],
             [
@@ -610,63 +658,35 @@ window.EVSLA_RESULTS = {
               16
             ],
             [
-              10,
+              11,
               13
             ],
             [
               10,
-              12
-            ]
-          ]
-        },
-        {
-          "rank": 8,
-          "field_id": 18,
-          "chosen_side": "negative",
-          "dcor_left_right": 0.8973339295068816,
-          "dcor_to_reference": 0.8973781021822564,
-          "residual_negative": 0.2518375669067715,
-          "residual_positive": 1.7170345752586398e-06,
-          "anomaly_score": 0.6725255801985431,
-          "channels": [
-            [
-              2,
-              6
-            ],
-            [
-              2,
-              7
-            ],
-            [
-              3,
-              6
-            ],
-            [
-              3,
-              7
+              13
             ]
           ],
-          "mirror_channels": [
+          "polygon_local_cm": [
             [
-              12,
-              16
+              -10.0,
+              0.0
             ],
             [
-              11,
-              16
+              10.0,
+              0.0
             ],
             [
-              12,
-              15
+              10.0,
+              -0.0
             ],
             [
-              11,
-              15
+              -10.0,
+              -0.0
             ]
           ]
         }
       ],
-      "runtime_s": 8.631300037028268
+      "runtime_s": 9.443836705991998
     },
     {
       "key": "hemorrhage_d35",
@@ -684,30 +704,250 @@ window.EVSLA_RESULTS = {
       "metrics": {
         "peak_local_m": [
           0.02900000000000011,
-          0.04900000000000011
+          0.04600000000000011
         ],
         "estimated_center_local_m": [
-          0.027941459744919357,
-          0.0480857539049913
+          0.02860619269291023,
+          0.04550276524955942
         ],
         "target_center_local_m": [
           0.028,
           0.044
         ],
-        "localization_error_cm": 0.4086173262799386,
-        "size_factor": 0.31805004137874315,
+        "localization_error_cm": 0.1620423702684319,
+        "size_factor": 0.29934121541528774,
         "peak_value": 1.0
       },
       "top_fields": [
         {
           "rank": 1,
+          "field_id": 28,
+          "chosen_side": "positive",
+          "dcor_left_right": 0.7795540917614509,
+          "dcor_to_reference": 0.7796137329388686,
+          "residual_negative": 1.0004432260707892e-06,
+          "residual_positive": 0.7042467002718574,
+          "anomaly_score": 1.0,
+          "channels": [
+            [
+              3,
+              9
+            ],
+            [
+              4,
+              9
+            ]
+          ],
+          "mirror_channels": [
+            [
+              9,
+              15
+            ],
+            [
+              9,
+              14
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              11.538,
+              0.0
+            ],
+            [
+              -8.158999999999999,
+              9.120000000000001
+            ],
+            [
+              -4.415,
+              11.620999999999999
+            ]
+          ]
+        },
+        {
+          "rank": 2,
+          "field_id": 12,
+          "chosen_side": "positive",
+          "dcor_left_right": 0.8015555318227644,
+          "dcor_to_reference": 0.8016077434887877,
+          "residual_negative": 1.0785262779080859e-06,
+          "residual_positive": 0.6444348638559938,
+          "anomaly_score": 0.9001977533593546,
+          "channels": [
+            [
+              2,
+              9
+            ],
+            [
+              3,
+              9
+            ]
+          ],
+          "mirror_channels": [
+            [
+              9,
+              16
+            ],
+            [
+              9,
+              15
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              11.538,
+              0.0
+            ],
+            [
+              -10.66,
+              5.376
+            ],
+            [
+              -8.158999999999999,
+              9.120000000000001
+            ]
+          ]
+        },
+        {
+          "rank": 3,
+          "field_id": 27,
+          "chosen_side": "positive",
+          "dcor_left_right": 0.8662851039487668,
+          "dcor_to_reference": 0.8662121056665147,
+          "residual_negative": 9.505776661322473e-07,
+          "residual_positive": 0.2618306759530024,
+          "anomaly_score": 0.606714146560592,
+          "channels": [
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ],
+          "mirror_channels": [
+            [
+              1,
+              12
+            ],
+            [
+              1,
+              11
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -11.538,
+              0.0
+            ],
+            [
+              4.415,
+              11.620999999999999
+            ],
+            [
+              8.158999999999999,
+              9.120000000000001
+            ]
+          ]
+        },
+        {
+          "rank": 4,
+          "field_id": 11,
+          "chosen_side": "positive",
+          "dcor_left_right": 0.8755403560681876,
+          "dcor_to_reference": 0.875509600635971,
+          "residual_negative": 1.0199109089660224e-06,
+          "residual_positive": 0.2840365319727971,
+          "anomaly_score": 0.564669014787265,
+          "channels": [
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              8
+            ]
+          ],
+          "mirror_channels": [
+            [
+              1,
+              11
+            ],
+            [
+              1,
+              10
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -11.538,
+              0.0
+            ],
+            [
+              8.158999999999999,
+              9.120000000000001
+            ],
+            [
+              10.66,
+              5.376
+            ]
+          ]
+        },
+        {
+          "rank": 5,
+          "field_id": 29,
+          "chosen_side": "positive",
+          "dcor_left_right": 0.9172016425932907,
+          "dcor_to_reference": 0.9172237113863324,
+          "residual_negative": 5.515043409032399e-07,
+          "residual_positive": 0.12764212350697177,
+          "anomaly_score": 0.375595345429542,
+          "channels": [
+            [
+              4,
+              9
+            ],
+            [
+              5,
+              9
+            ]
+          ],
+          "mirror_channels": [
+            [
+              9,
+              14
+            ],
+            [
+              9,
+              13
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              11.538,
+              0.0
+            ],
+            [
+              -4.415,
+              11.620999999999999
+            ],
+            [
+              0.0,
+              12.5
+            ]
+          ]
+        },
+        {
+          "rank": 6,
           "field_id": 10,
           "chosen_side": "positive",
           "dcor_left_right": 0.9918266468678308,
           "dcor_to_reference": 0.9918516952342812,
           "residual_negative": 1.9984840926515266e-06,
           "residual_positive": 0.008663247946577768,
-          "anomaly_score": 1.0,
+          "anomaly_score": 0.03704537551380165,
           "channels": [
             [
               4,
@@ -743,17 +983,35 @@ window.EVSLA_RESULTS = {
               10,
               12
             ]
+          ],
+          "polygon_local_cm": [
+            [
+              -4.415,
+              -0.0
+            ],
+            [
+              10.0,
+              -0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              -4.415,
+              7.178089996649526
+            ]
           ]
         },
         {
-          "rank": 2,
+          "rank": 7,
           "field_id": 8,
           "chosen_side": "positive",
           "dcor_left_right": 0.9918702963005256,
           "dcor_to_reference": 0.9918953748353939,
           "residual_negative": 1.9890521985079248e-06,
           "residual_positive": 0.00867998128561545,
-          "anomaly_score": 0.9946535211825922,
+          "anomaly_score": 0.036847313198334196,
           "channels": [
             [
               4,
@@ -789,17 +1047,35 @@ window.EVSLA_RESULTS = {
               10,
               12
             ]
+          ],
+          "polygon_local_cm": [
+            [
+              -4.415,
+              -0.0
+            ],
+            [
+              10.0,
+              -0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              -4.415,
+              7.178089996649526
+            ]
           ]
         },
         {
-          "rank": 3,
+          "rank": 8,
           "field_id": 9,
           "chosen_side": "positive",
           "dcor_left_right": 0.9921573885000697,
           "dcor_to_reference": 0.9921796600993367,
           "residual_negative": 1.5680643799594674e-06,
           "residual_positive": 0.00867933108884539,
-          "anomaly_score": 0.9595989319228532,
+          "anomaly_score": 0.03554870277572508,
           "channels": [
             [
               4,
@@ -835,256 +1111,28 @@ window.EVSLA_RESULTS = {
               10,
               13
             ]
-          ]
-        },
-        {
-          "rank": 4,
-          "field_id": 28,
-          "chosen_side": "positive",
-          "dcor_left_right": 0.9937258985948557,
-          "dcor_to_reference": 0.9937434148493794,
-          "residual_negative": 1.1560593378152442e-06,
-          "residual_positive": 0.008109352019712033,
-          "anomaly_score": 0.7676916993826285,
-          "channels": [
-            [
-              2,
-              7
-            ],
-            [
-              2,
-              8
-            ],
-            [
-              3,
-              7
-            ],
-            [
-              3,
-              8
-            ]
           ],
-          "mirror_channels": [
+          "polygon_local_cm": [
             [
-              11,
-              16
+              -4.415,
+              -0.0
             ],
             [
-              10,
-              16
+              10.0,
+              -0.0
             ],
             [
-              11,
-              15
+              10.0,
+              0.0
             ],
             [
-              10,
-              15
-            ]
-          ]
-        },
-        {
-          "rank": 5,
-          "field_id": 34,
-          "chosen_side": "positive",
-          "dcor_left_right": 0.993886256999263,
-          "dcor_to_reference": 0.993908238312712,
-          "residual_negative": 1.6456066604913985e-06,
-          "residual_positive": 0.007096057110735941,
-          "anomaly_score": 0.7478899460581606,
-          "channels": [
-            [
-              2,
-              6
-            ],
-            [
-              2,
-              7
-            ],
-            [
-              2,
-              8
-            ],
-            [
-              6,
-              8
-            ]
-          ],
-          "mirror_channels": [
-            [
-              12,
-              16
-            ],
-            [
-              11,
-              16
-            ],
-            [
-              10,
-              16
-            ],
-            [
-              10,
-              12
-            ]
-          ]
-        },
-        {
-          "rank": 6,
-          "field_id": 31,
-          "chosen_side": "positive",
-          "dcor_left_right": 0.9940056030021146,
-          "dcor_to_reference": 0.9940236927284033,
-          "residual_negative": 1.4438597711370581e-06,
-          "residual_positive": 0.01260508663906365,
-          "anomaly_score": 0.7334176386601544,
-          "channels": [
-            [
-              2,
-              4
-            ],
-            [
-              2,
-              7
-            ],
-            [
-              2,
-              8
-            ],
-            [
-              4,
-              7
-            ],
-            [
-              4,
-              8
-            ]
-          ],
-          "mirror_channels": [
-            [
-              14,
-              16
-            ],
-            [
-              11,
-              16
-            ],
-            [
-              10,
-              16
-            ],
-            [
-              11,
-              14
-            ],
-            [
-              10,
-              14
-            ]
-          ]
-        },
-        {
-          "rank": 7,
-          "field_id": 25,
-          "chosen_side": "positive",
-          "dcor_left_right": 0.9946508249068793,
-          "dcor_to_reference": 0.994671620766701,
-          "residual_negative": 1.7086291560212418e-06,
-          "residual_positive": 0.012599707486128476,
-          "anomaly_score": 0.6543034441834765,
-          "channels": [
-            [
-              2,
-              4
-            ],
-            [
-              2,
-              8
-            ],
-            [
-              3,
-              8
-            ],
-            [
-              4,
-              8
-            ]
-          ],
-          "mirror_channels": [
-            [
-              14,
-              16
-            ],
-            [
-              10,
-              16
-            ],
-            [
-              10,
-              15
-            ],
-            [
-              10,
-              14
-            ]
-          ]
-        },
-        {
-          "rank": 8,
-          "field_id": 33,
-          "chosen_side": "positive",
-          "dcor_left_right": 0.9948220475009938,
-          "dcor_to_reference": 0.9948344971514196,
-          "residual_negative": 8.791238934397662e-07,
-          "residual_positive": 0.005689577568715137,
-          "anomaly_score": 0.6336419127595839,
-          "channels": [
-            [
-              2,
-              5
-            ],
-            [
-              2,
-              7
-            ],
-            [
-              2,
-              8
-            ],
-            [
-              5,
-              7
-            ],
-            [
-              5,
-              8
-            ]
-          ],
-          "mirror_channels": [
-            [
-              13,
-              16
-            ],
-            [
-              11,
-              16
-            ],
-            [
-              10,
-              16
-            ],
-            [
-              11,
-              13
-            ],
-            [
-              10,
-              13
+              -4.415,
+              7.178089996649526
             ]
           ]
         }
       ],
-      "runtime_s": 8.769240950001404
+      "runtime_s": 9.51223624998238
     },
     {
       "key": "hemorrhage_d20",
@@ -1101,277 +1149,163 @@ window.EVSLA_RESULTS = {
       "array": "../results/hemorrhage_d20.npz",
       "metrics": {
         "peak_local_m": [
-          -0.04899999999999996,
+          -0.04599999999999996,
           0.0370000000000001
         ],
         "estimated_center_local_m": [
-          -0.04765408441941058,
-          0.0367155074620704
+          -0.04730459587698378,
+          0.036058651813041756
         ],
         "target_center_local_m": [
           -0.046,
           0.035
         ],
-        "localization_error_cm": 0.2383057095194332,
-        "size_factor": 0.830788802939695,
+        "localization_error_cm": 0.16800934686795482,
+        "size_factor": 0.802140913183154,
         "peak_value": 1.0
       },
       "top_fields": [
         {
           "rank": 1,
-          "field_id": 25,
+          "field_id": 27,
           "chosen_side": "positive",
-          "dcor_left_right": 0.996422022266014,
-          "dcor_to_reference": 0.9964450743063951,
-          "residual_negative": 1.7666707467122903e-06,
-          "residual_positive": 0.0031240452566677684,
+          "dcor_left_right": 0.8870471200184858,
+          "dcor_to_reference": 0.887337299136728,
+          "residual_negative": 8.904294708060323e-07,
+          "residual_positive": 0.22113488889236282,
           "anomaly_score": 1.0,
           "channels": [
             [
-              2,
-              4
+              1,
+              6
             ],
             [
-              2,
-              8
-            ],
-            [
-              3,
-              8
-            ],
-            [
-              4,
-              8
+              1,
+              7
             ]
           ],
           "mirror_channels": [
             [
-              14,
-              16
+              1,
+              12
             ],
             [
-              10,
-              16
+              1,
+              11
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -11.538,
+              0.0
             ],
             [
-              10,
-              15
+              4.415,
+              11.620999999999999
             ],
             [
-              10,
-              14
+              8.158999999999999,
+              9.120000000000001
             ]
           ]
         },
         {
           "rank": 2,
-          "field_id": 34,
+          "field_id": 11,
           "chosen_side": "positive",
-          "dcor_left_right": 0.9964243322032972,
-          "dcor_to_reference": 0.9964454461775297,
-          "residual_negative": 1.673196174586673e-06,
-          "residual_positive": 0.003135828331194795,
-          "anomaly_score": 0.9995159654523867,
+          "dcor_left_right": 0.8979120746710549,
+          "dcor_to_reference": 0.8983253613758964,
+          "residual_negative": 9.273992695709191e-07,
+          "residual_positive": 0.2241253786422277,
+          "anomaly_score": 0.9034084337912581,
           "channels": [
             [
-              2,
-              6
-            ],
-            [
-              2,
+              1,
               7
             ],
             [
-              2,
-              8
-            ],
-            [
-              6,
+              1,
               8
             ]
           ],
           "mirror_channels": [
             [
-              12,
-              16
+              1,
+              11
             ],
             [
-              11,
-              16
+              1,
+              10
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -11.538,
+              0.0
             ],
             [
-              10,
-              16
+              8.158999999999999,
+              9.120000000000001
             ],
             [
-              10,
-              12
+              10.66,
+              5.376
             ]
           ]
         },
         {
           "rank": 3,
-          "field_id": 28,
+          "field_id": 12,
           "chosen_side": "positive",
-          "dcor_left_right": 0.9965345670180012,
-          "dcor_to_reference": 0.9965522239358009,
-          "residual_negative": 1.1996259239273393e-06,
-          "residual_positive": 0.0031349286458682672,
-          "anomaly_score": 0.9689374725425615,
+          "dcor_left_right": 0.9825104004137009,
+          "dcor_to_reference": 0.9825428715762927,
+          "residual_negative": 1.0457108353132281e-06,
+          "residual_positive": 0.024125921447842882,
+          "anomaly_score": 0.1548729036849154,
           "channels": [
             [
               2,
-              7
-            ],
-            [
-              2,
-              8
+              9
             ],
             [
               3,
-              7
-            ],
-            [
-              3,
-              8
+              9
             ]
           ],
           "mirror_channels": [
             [
-              11,
+              9,
               16
             ],
             [
-              10,
-              16
+              9,
+              15
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              11.538,
+              0.0
             ],
             [
-              11,
-              15
+              -10.66,
+              5.376
             ],
             [
-              10,
-              15
+              -8.158999999999999,
+              9.120000000000001
             ]
           ]
         },
         {
           "rank": 4,
-          "field_id": 33,
+          "field_id": 35,
           "chosen_side": "positive",
-          "dcor_left_right": 0.9970727906150028,
-          "dcor_to_reference": 0.9970836717290068,
-          "residual_negative": 8.060838282207148e-07,
-          "residual_positive": 0.002507741478935556,
-          "anomaly_score": 0.8187886267471285,
-          "channels": [
-            [
-              2,
-              5
-            ],
-            [
-              2,
-              7
-            ],
-            [
-              2,
-              8
-            ],
-            [
-              5,
-              7
-            ],
-            [
-              5,
-              8
-            ]
-          ],
-          "mirror_channels": [
-            [
-              13,
-              16
-            ],
-            [
-              11,
-              16
-            ],
-            [
-              10,
-              16
-            ],
-            [
-              11,
-              13
-            ],
-            [
-              10,
-              13
-            ]
-          ]
-        },
-        {
-          "rank": 5,
-          "field_id": 26,
-          "chosen_side": "positive",
-          "dcor_left_right": 0.9970727517663434,
-          "dcor_to_reference": 0.9970855600704289,
-          "residual_negative": 9.143152215122623e-07,
-          "residual_positive": 0.0024987400206063566,
-          "anomaly_score": 0.8186376049091852,
-          "channels": [
-            [
-              2,
-              5
-            ],
-            [
-              2,
-              8
-            ],
-            [
-              3,
-              5
-            ],
-            [
-              3,
-              8
-            ],
-            [
-              5,
-              8
-            ]
-          ],
-          "mirror_channels": [
-            [
-              13,
-              16
-            ],
-            [
-              10,
-              16
-            ],
-            [
-              13,
-              15
-            ],
-            [
-              10,
-              15
-            ],
-            [
-              10,
-              13
-            ]
-          ]
-        },
-        {
-          "rank": 6,
-          "field_id": 29,
-          "chosen_side": "positive",
-          "dcor_left_right": 0.9970770469106733,
-          "dcor_to_reference": 0.9970937747520625,
-          "residual_negative": 1.4115404267050614e-06,
-          "residual_positive": 0.002499231312370289,
-          "anomaly_score": 0.8171055661671105,
+          "dcor_left_right": 0.996422022266014,
+          "dcor_to_reference": 0.9964450743063951,
+          "residual_negative": 1.7666707467122903e-06,
+          "residual_positive": 0.0031240452566677684,
+          "anomaly_score": 0.03163988818091837,
           "channels": [
             [
               2,
@@ -1379,18 +1313,14 @@ window.EVSLA_RESULTS = {
             ],
             [
               2,
-              5
+              8
             ],
             [
-              2,
+              3,
               8
             ],
             [
               4,
-              8
-            ],
-            [
-              5,
               8
             ]
           ],
@@ -1400,47 +1330,57 @@ window.EVSLA_RESULTS = {
               16
             ],
             [
-              13,
+              10,
               16
             ],
             [
               10,
-              16
+              15
             ],
             [
               10,
               14
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -10.0,
+              -0.0
             ],
             [
-              10,
-              13
+              10.0,
+              -0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              -10.0,
+              0.0
             ]
           ]
         },
         {
-          "rank": 7,
-          "field_id": 32,
+          "rank": 5,
+          "field_id": 44,
           "chosen_side": "positive",
-          "dcor_left_right": 0.9970779793518691,
-          "dcor_to_reference": 0.9970933833521206,
-          "residual_negative": 1.3421231040268063e-06,
-          "residual_positive": 0.002499676745616851,
-          "anomaly_score": 0.8169556699076143,
+          "dcor_left_right": 0.9964243322032972,
+          "dcor_to_reference": 0.9964454461775297,
+          "residual_negative": 1.673196174586673e-06,
+          "residual_positive": 0.003135828331194795,
+          "anomaly_score": 0.031624573381956185,
           "channels": [
-            [
-              2,
-              5
-            ],
             [
               2,
               6
             ],
             [
               2,
-              8
+              7
             ],
             [
-              5,
+              2,
               8
             ],
             [
@@ -1450,41 +1390,51 @@ window.EVSLA_RESULTS = {
           ],
           "mirror_channels": [
             [
-              13,
-              16
-            ],
-            [
               12,
               16
             ],
             [
-              10,
+              11,
               16
             ],
             [
               10,
-              13
+              16
             ],
             [
               10,
               12
             ]
+          ],
+          "polygon_local_cm": [
+            [
+              -10.0,
+              -0.0
+            ],
+            [
+              10.0,
+              -0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              -10.0,
+              0.0
+            ]
           ]
         },
         {
-          "rank": 8,
-          "field_id": 31,
+          "rank": 6,
+          "field_id": 38,
           "chosen_side": "positive",
-          "dcor_left_right": 0.9971793921815308,
-          "dcor_to_reference": 0.9971964135090661,
-          "residual_negative": 1.4748719433238815e-06,
-          "residual_positive": 0.0025082778099669596,
-          "anomaly_score": 0.7884212943159018,
+          "dcor_left_right": 0.9965345670180012,
+          "dcor_to_reference": 0.9965522239358009,
+          "residual_negative": 1.1996259239273393e-06,
+          "residual_positive": 0.0031349286458682672,
+          "anomaly_score": 0.03065707328554831,
           "channels": [
-            [
-              2,
-              4
-            ],
             [
               2,
               7
@@ -1494,17 +1444,85 @@ window.EVSLA_RESULTS = {
               8
             ],
             [
-              4,
+              3,
               7
             ],
             [
-              4,
+              3,
               8
             ]
           ],
           "mirror_channels": [
             [
-              14,
+              11,
+              16
+            ],
+            [
+              10,
+              16
+            ],
+            [
+              11,
+              15
+            ],
+            [
+              10,
+              15
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -10.0,
+              -0.0
+            ],
+            [
+              10.0,
+              -0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              -10.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "rank": 7,
+          "field_id": 43,
+          "chosen_side": "positive",
+          "dcor_left_right": 0.9970727906150028,
+          "dcor_to_reference": 0.9970836717290068,
+          "residual_negative": 8.060838282207148e-07,
+          "residual_positive": 0.002507741478935556,
+          "anomaly_score": 0.025906380594086856,
+          "channels": [
+            [
+              2,
+              5
+            ],
+            [
+              2,
+              7
+            ],
+            [
+              2,
+              8
+            ],
+            [
+              5,
+              7
+            ],
+            [
+              5,
+              8
+            ]
+          ],
+          "mirror_channels": [
+            [
+              13,
               16
             ],
             [
@@ -1517,16 +1535,106 @@ window.EVSLA_RESULTS = {
             ],
             [
               11,
-              14
+              13
             ],
             [
               10,
-              14
+              13
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -10.0,
+              -0.0
+            ],
+            [
+              10.0,
+              -0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              -10.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "rank": 8,
+          "field_id": 36,
+          "chosen_side": "positive",
+          "dcor_left_right": 0.9970727517663434,
+          "dcor_to_reference": 0.9970855600704289,
+          "residual_negative": 9.143152215122623e-07,
+          "residual_positive": 0.0024987400206063566,
+          "anomaly_score": 0.025901602280021453,
+          "channels": [
+            [
+              2,
+              5
+            ],
+            [
+              2,
+              8
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              3,
+              8
+            ],
+            [
+              5,
+              8
+            ]
+          ],
+          "mirror_channels": [
+            [
+              13,
+              16
+            ],
+            [
+              10,
+              16
+            ],
+            [
+              13,
+              15
+            ],
+            [
+              10,
+              15
+            ],
+            [
+              10,
+              13
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -10.0,
+              -0.0
+            ],
+            [
+              10.0,
+              -0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              -10.0,
+              0.0
             ]
           ]
         }
       ],
-      "runtime_s": 9.003494726028293
+      "runtime_s": 9.623652056965511
     },
     {
       "key": "hemorrhage_d10",
@@ -1547,73 +1655,223 @@ window.EVSLA_RESULTS = {
           -0.05299999999999998
         ],
         "estimated_center_local_m": [
-          0.0433615142571916,
-          -0.05262292564623072
+          0.04471035807707343,
+          -0.05151750487654267
         ],
         "target_center_local_m": [
           0.048,
           -0.05
         ],
-        "localization_error_cm": 0.5328723011368827,
-        "size_factor": 2.9793805346802857,
+        "localization_error_cm": 0.3622784154680873,
+        "size_factor": 3.093972093706451,
         "peak_value": 1.0
       },
       "top_fields": [
         {
           "rank": 1,
-          "field_id": 34,
+          "field_id": 29,
           "chosen_side": "negative",
-          "dcor_left_right": 0.9991413665316454,
-          "dcor_to_reference": 0.9991568452504098,
-          "residual_negative": 0.0006551438139899768,
-          "residual_positive": 1.6217568394106857e-06,
+          "dcor_left_right": 0.9970520460509723,
+          "dcor_to_reference": 0.9970604676826438,
+          "residual_negative": 0.0037119561339008468,
+          "residual_positive": 5.085150766926921e-07,
           "anomaly_score": 1.0,
           "channels": [
             [
-              2,
-              6
+              4,
+              9
             ],
             [
-              2,
-              7
-            ],
-            [
-              2,
-              8
-            ],
-            [
-              6,
-              8
+              5,
+              9
             ]
           ],
           "mirror_channels": [
             [
-              12,
-              16
+              9,
+              14
             ],
             [
-              11,
-              16
+              9,
+              13
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              11.538,
+              0.0
             ],
             [
-              10,
-              16
+              -4.415,
+              -11.620999999999999
             ],
             [
-              10,
-              12
+              0.0,
+              -12.5
             ]
           ]
         },
         {
           "rank": 2,
-          "field_id": 25,
+          "field_id": 28,
+          "chosen_side": "negative",
+          "dcor_left_right": 0.998796896142136,
+          "dcor_to_reference": 0.9988131661677948,
+          "residual_negative": 0.0037328310685373705,
+          "residual_positive": 9.271796160119062e-07,
+          "anomaly_score": 0.40680779500816877,
+          "channels": [
+            [
+              3,
+              9
+            ],
+            [
+              4,
+              9
+            ]
+          ],
+          "mirror_channels": [
+            [
+              9,
+              15
+            ],
+            [
+              9,
+              14
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              11.538,
+              0.0
+            ],
+            [
+              -8.158999999999999,
+              -9.120000000000001
+            ],
+            [
+              -4.415,
+              -11.620999999999999
+            ]
+          ]
+        },
+        {
+          "rank": 3,
+          "field_id": 31,
+          "chosen_side": "negative",
+          "dcor_left_right": 0.9987759798876522,
+          "dcor_to_reference": 0.9999931945909322,
+          "residual_negative": 5.521816032274684e-07,
+          "residual_positive": 5.406460036968481e-07,
+          "anomaly_score": 0.2915894936017007,
+          "channels": [
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          "mirror_channels": [
+            [
+              1,
+              14
+            ],
+            [
+              1,
+              13
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -11.538,
+              0.0
+            ],
+            [
+              -4.415,
+              -11.620999999999999
+            ],
+            [
+              0.0,
+              -12.5
+            ]
+          ]
+        },
+        {
+          "rank": 4,
+          "field_id": 44,
+          "chosen_side": "negative",
+          "dcor_left_right": 0.9991413665316454,
+          "dcor_to_reference": 0.9991568452504098,
+          "residual_negative": 0.0006551438139899768,
+          "residual_positive": 1.6217568394106857e-06,
+          "anomaly_score": 0.2899374927612762,
+          "channels": [
+            [
+              2,
+              6
+            ],
+            [
+              2,
+              7
+            ],
+            [
+              2,
+              8
+            ],
+            [
+              6,
+              8
+            ]
+          ],
+          "mirror_channels": [
+            [
+              12,
+              16
+            ],
+            [
+              11,
+              16
+            ],
+            [
+              10,
+              16
+            ],
+            [
+              10,
+              12
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -10.0,
+              0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              10.0,
+              -0.0
+            ],
+            [
+              -10.0,
+              -0.0
+            ]
+          ]
+        },
+        {
+          "rank": 5,
+          "field_id": 35,
           "chosen_side": "negative",
           "dcor_left_right": 0.9991620188938604,
           "dcor_to_reference": 0.9991771216575358,
           "residual_negative": 0.0007197597168263653,
           "residual_positive": 1.6706021273522252e-06,
-          "anomaly_score": 0.975948688824927,
+          "anomaly_score": 0.28296411590155435,
           "channels": [
             [
               2,
@@ -1649,17 +1907,35 @@ window.EVSLA_RESULTS = {
               10,
               14
             ]
+          ],
+          "polygon_local_cm": [
+            [
+              -10.0,
+              0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              10.0,
+              -0.0
+            ],
+            [
+              -10.0,
+              -0.0
+            ]
           ]
         },
         {
-          "rank": 3,
-          "field_id": 28,
+          "rank": 6,
+          "field_id": 38,
           "chosen_side": "negative",
           "dcor_left_right": 0.9992341008345261,
           "dcor_to_reference": 0.9992471198909626,
           "residual_negative": 0.0007193214556795798,
           "residual_positive": 1.21375887525096e-06,
-          "anomaly_score": 0.8922745933236245,
+          "anomaly_score": 0.25870385844283905,
           "channels": [
             [
               2,
@@ -1695,17 +1971,35 @@ window.EVSLA_RESULTS = {
               10,
               15
             ]
+          ],
+          "polygon_local_cm": [
+            [
+              -10.0,
+              0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              10.0,
+              -0.0
+            ],
+            [
+              -10.0,
+              -0.0
+            ]
           ]
         },
         {
-          "rank": 4,
-          "field_id": 33,
+          "rank": 7,
+          "field_id": 43,
           "chosen_side": "negative",
           "dcor_left_right": 0.9992973882715629,
           "dcor_to_reference": 0.9993047999012722,
           "residual_negative": 0.0005236830499453021,
           "residual_positive": 7.828898552513808e-07,
-          "anomaly_score": 0.8201364890803287,
+          "anomaly_score": 0.2377883173659863,
           "channels": [
             [
               2,
@@ -1749,17 +2043,35 @@ window.EVSLA_RESULTS = {
               10,
               13
             ]
+          ],
+          "polygon_local_cm": [
+            [
+              -10.0,
+              0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              10.0,
+              -0.0
+            ],
+            [
+              -10.0,
+              -0.0
+            ]
           ]
         },
         {
-          "rank": 5,
-          "field_id": 32,
+          "rank": 8,
+          "field_id": 42,
           "chosen_side": "negative",
           "dcor_left_right": 0.9992976591036922,
           "dcor_to_reference": 0.9993089191308288,
           "residual_negative": 0.0005241214870574247,
           "residual_positive": 1.2999480703796196e-06,
-          "anomaly_score": 0.8184674395560092,
+          "anomaly_score": 0.23730439733161074,
           "channels": [
             [
               2,
@@ -1803,172 +2115,28 @@ window.EVSLA_RESULTS = {
               10,
               12
             ]
-          ]
-        },
-        {
-          "rank": 6,
-          "field_id": 29,
-          "chosen_side": "negative",
-          "dcor_left_right": 0.9992982550215925,
-          "dcor_to_reference": 0.9993090468696858,
-          "residual_negative": 0.0005241307897378326,
-          "residual_positive": 1.328167187603649e-06,
-          "anomaly_score": 0.8179341027887022,
-          "channels": [
-            [
-              2,
-              4
-            ],
-            [
-              2,
-              5
-            ],
-            [
-              2,
-              8
-            ],
-            [
-              4,
-              8
-            ],
-            [
-              5,
-              8
-            ]
           ],
-          "mirror_channels": [
+          "polygon_local_cm": [
             [
-              14,
-              16
+              -10.0,
+              0.0
             ],
             [
-              13,
-              16
+              10.0,
+              0.0
             ],
             [
-              10,
-              16
+              10.0,
+              -0.0
             ],
             [
-              10,
-              14
-            ],
-            [
-              10,
-              13
-            ]
-          ]
-        },
-        {
-          "rank": 7,
-          "field_id": 26,
-          "chosen_side": "negative",
-          "dcor_left_right": 0.9993112407138058,
-          "dcor_to_reference": 0.9993196018570195,
-          "residual_negative": 0.0005752980530268527,
-          "residual_positive": 8.629235667921873e-07,
-          "anomaly_score": 0.8035820812625498,
-          "channels": [
-            [
-              2,
-              5
-            ],
-            [
-              2,
-              8
-            ],
-            [
-              3,
-              5
-            ],
-            [
-              3,
-              8
-            ],
-            [
-              5,
-              8
-            ]
-          ],
-          "mirror_channels": [
-            [
-              13,
-              16
-            ],
-            [
-              10,
-              16
-            ],
-            [
-              13,
-              15
-            ],
-            [
-              10,
-              15
-            ],
-            [
-              10,
-              13
-            ]
-          ]
-        },
-        {
-          "rank": 8,
-          "field_id": 31,
-          "chosen_side": "negative",
-          "dcor_left_right": 0.9993374058292336,
-          "dcor_to_reference": 0.9993483076638966,
-          "residual_negative": 0.0005241876540604084,
-          "residual_positive": 1.3943335270246854e-06,
-          "anomaly_score": 0.7720508835830738,
-          "channels": [
-            [
-              2,
-              4
-            ],
-            [
-              2,
-              7
-            ],
-            [
-              2,
-              8
-            ],
-            [
-              4,
-              7
-            ],
-            [
-              4,
-              8
-            ]
-          ],
-          "mirror_channels": [
-            [
-              14,
-              16
-            ],
-            [
-              11,
-              16
-            ],
-            [
-              10,
-              16
-            ],
-            [
-              11,
-              14
-            ],
-            [
-              10,
-              14
+              -10.0,
+              -0.0
             ]
           ]
         }
       ],
-      "runtime_s": 8.950261687976308
+      "runtime_s": 9.549901905993465
     },
     {
       "key": "ischemic_d35",
@@ -1985,98 +2153,104 @@ window.EVSLA_RESULTS = {
       "array": "../results/ischemic_d35.npz",
       "metrics": {
         "peak_local_m": [
-          0.0200000000000001,
-          -0.049999999999999975
+          0.0170000000000001,
+          -0.05299999999999998
         ],
         "estimated_center_local_m": [
-          0.018403422003124136,
-          -0.050706770719144825
+          0.01658282130178659,
+          -0.051916089295088695
         ],
         "target_center_local_m": [
           0.02,
           -0.046
         ],
-        "localization_error_cm": 0.49701863046275496,
-        "size_factor": 0.29934121541528774,
+        "localization_error_cm": 0.6832073097017227,
+        "size_factor": 0.252569150506649,
         "peak_value": 1.0
       },
       "top_fields": [
         {
           "rank": 1,
-          "field_id": 25,
+          "field_id": 12,
           "chosen_side": "negative",
-          "dcor_left_right": 0.9975876513718656,
-          "dcor_to_reference": 0.9976056110827398,
-          "residual_negative": 0.0028429181164162003,
-          "residual_positive": 1.6321703389313716e-06,
+          "dcor_left_right": 0.9903273194595442,
+          "dcor_to_reference": 0.9903423251144443,
+          "residual_negative": 0.038907072243669,
+          "residual_positive": 1.0471937447789964e-06,
           "anomaly_score": 1.0,
           "channels": [
             [
               2,
-              4
-            ],
-            [
-              2,
-              8
+              9
             ],
             [
               3,
-              8
-            ],
-            [
-              4,
-              8
+              9
             ]
           ],
           "mirror_channels": [
             [
-              14,
+              9,
               16
             ],
             [
-              10,
-              16
-            ],
-            [
-              10,
+              9,
               15
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              11.538,
+              0.0
             ],
             [
-              10,
-              14
+              -10.66,
+              -5.376
+            ],
+            [
+              -8.158999999999999,
+              -9.120000000000001
             ]
           ]
         },
         {
           "rank": 2,
-          "field_id": 28,
+          "field_id": 42,
           "chosen_side": "negative",
-          "dcor_left_right": 0.9977186128973057,
-          "dcor_to_reference": 0.9977355128387448,
-          "residual_negative": 0.0026294606890109235,
-          "residual_positive": 1.2101527526704933e-06,
-          "anomaly_score": 0.9457225895701707,
+          "dcor_left_right": 0.993593515463175,
+          "dcor_to_reference": 0.9936012266452497,
+          "residual_negative": 0.014534196827508842,
+          "residual_positive": 1.309361696149165e-06,
+          "anomaly_score": 0.6623968469704518,
           "channels": [
             [
               2,
-              7
+              5
+            ],
+            [
+              2,
+              6
             ],
             [
               2,
               8
             ],
             [
-              3,
-              7
+              5,
+              8
             ],
             [
-              3,
+              6,
               8
             ]
           ],
           "mirror_channels": [
             [
-              11,
+              13,
+              16
+            ],
+            [
+              12,
               16
             ],
             [
@@ -2084,125 +2258,163 @@ window.EVSLA_RESULTS = {
               16
             ],
             [
-              11,
-              15
+              10,
+              13
             ],
             [
               10,
-              15
+              12
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -10.0,
+              0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              10.0,
+              -0.0
+            ],
+            [
+              -10.0,
+              -0.0
             ]
           ]
         },
         {
           "rank": 3,
-          "field_id": 34,
+          "field_id": 39,
           "chosen_side": "negative",
-          "dcor_left_right": 0.9977962839230843,
-          "dcor_to_reference": 0.9978142270384812,
-          "residual_negative": 0.0019267613016793275,
-          "residual_positive": 1.6430575558721372e-06,
-          "anomaly_score": 0.913323233201749,
+          "dcor_left_right": 0.9936201254719856,
+          "dcor_to_reference": 0.9936272859878246,
+          "residual_negative": 0.014541978623820107,
+          "residual_positive": 1.3018335947467303e-06,
+          "anomaly_score": 0.6596616049598679,
           "channels": [
             [
               2,
-              6
+              4
             ],
             [
               2,
-              7
+              5
             ],
             [
               2,
               8
             ],
             [
-              6,
+              4,
+              8
+            ],
+            [
+              5,
               8
             ]
           ],
           "mirror_channels": [
             [
-              12,
+              14,
               16
             ],
             [
-              11,
-              16
-            ],
-            [
-              10,
+              13,
               16
             ],
             [
               10,
-              12
+              16
+            ],
+            [
+              10,
+              14
+            ],
+            [
+              10,
+              13
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -10.0,
+              0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              10.0,
+              -0.0
+            ],
+            [
+              -10.0,
+              -0.0
             ]
           ]
         },
         {
           "rank": 4,
-          "field_id": 26,
+          "field_id": 11,
           "chosen_side": "negative",
-          "dcor_left_right": 0.9980022428517211,
-          "dcor_to_reference": 0.9980119173940981,
-          "residual_negative": 0.001972430143899458,
-          "residual_positive": 8.106084142550097e-07,
-          "anomaly_score": 0.8287857683924555,
+          "dcor_left_right": 0.9945454861017764,
+          "dcor_to_reference": 0.9923728907945687,
+          "residual_negative": 0.025934000623754245,
+          "residual_positive": 1.0265419514816503e-06,
+          "anomaly_score": 0.6315866295940967,
           "channels": [
             [
-              2,
-              5
+              1,
+              7
             ],
             [
-              2,
-              8
-            ],
-            [
-              3,
-              5
-            ],
-            [
-              3,
-              8
-            ],
-            [
-              5,
+              1,
               8
             ]
           ],
           "mirror_channels": [
             [
-              13,
-              16
+              1,
+              11
             ],
             [
-              10,
-              16
+              1,
+              10
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -11.538,
+              0.0
             ],
             [
-              13,
-              15
+              8.158999999999999,
+              -9.120000000000001
             ],
             [
-              10,
-              15
-            ],
-            [
-              10,
-              13
+              10.66,
+              -5.376
             ]
           ]
         },
         {
           "rank": 5,
-          "field_id": 27,
+          "field_id": 40,
           "chosen_side": "negative",
-          "dcor_left_right": 0.9981494448283628,
-          "dcor_to_reference": 0.9981626926411276,
-          "residual_negative": 0.0019745642770436066,
-          "residual_positive": 1.377709652429875e-06,
-          "anomaly_score": 0.76718361724731,
+          "dcor_left_right": 0.9946228123944677,
+          "dcor_to_reference": 0.9946308674530662,
+          "residual_negative": 0.012119740622961908,
+          "residual_positive": 2.2806045100927335e-06,
+          "anomaly_score": 0.5559238378483472,
           "channels": [
+            [
+              2,
+              4
+            ],
             [
               2,
               6
@@ -2212,11 +2424,11 @@ window.EVSLA_RESULTS = {
               8
             ],
             [
-              3,
+              4,
               6
             ],
             [
-              3,
+              4,
               8
             ],
             [
@@ -2226,6 +2438,10 @@ window.EVSLA_RESULTS = {
           ],
           "mirror_channels": [
             [
+              14,
+              16
+            ],
+            [
               12,
               16
             ],
@@ -2235,164 +2451,154 @@ window.EVSLA_RESULTS = {
             ],
             [
               12,
-              15
+              14
             ],
             [
               10,
-              15
+              14
             ],
             [
               10,
               12
             ]
+          ],
+          "polygon_local_cm": [
+            [
+              -10.0,
+              0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              10.0,
+              -0.0
+            ],
+            [
+              -10.0,
+              -0.0
+            ]
           ]
         },
         {
           "rank": 6,
-          "field_id": 33,
+          "field_id": 27,
           "chosen_side": "negative",
-          "dcor_left_right": 0.9981856410764477,
-          "dcor_to_reference": 0.9981959545969953,
-          "residual_negative": 0.0015393250564501785,
-          "residual_positive": 8.4019895319322e-07,
-          "anomaly_score": 0.7525111881538239,
+          "dcor_left_right": 0.9961269650170035,
+          "dcor_to_reference": 0.9968271379657051,
+          "residual_negative": 0.024772960210771574,
+          "residual_positive": 9.615220388671838e-07,
+          "anomaly_score": 0.378870018593486,
           "channels": [
             [
-              2,
-              5
+              1,
+              6
             ],
             [
-              2,
+              1,
               7
-            ],
-            [
-              2,
-              8
-            ],
-            [
-              5,
-              7
-            ],
-            [
-              5,
-              8
             ]
           ],
           "mirror_channels": [
             [
-              13,
-              16
+              1,
+              12
             ],
             [
-              11,
-              16
+              1,
+              11
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -11.538,
+              0.0
             ],
             [
-              10,
-              16
+              4.415,
+              -11.620999999999999
             ],
             [
-              11,
-              13
-            ],
-            [
-              10,
-              13
+              8.158999999999999,
+              -9.120000000000001
             ]
           ]
         },
         {
           "rank": 7,
-          "field_id": 31,
+          "field_id": 28,
           "chosen_side": "negative",
-          "dcor_left_right": 0.9982487107231458,
-          "dcor_to_reference": 0.9982619581062988,
-          "residual_negative": 0.0018414298736433299,
-          "residual_positive": 1.3753733708255178e-06,
-          "anomaly_score": 0.7259424930003878,
+          "dcor_left_right": 0.9963736501619719,
+          "dcor_to_reference": 0.9963877320343993,
+          "residual_negative": 0.03747748040050565,
+          "residual_positive": 9.824656752858175e-07,
+          "anomaly_score": 0.37464400842699375,
           "channels": [
             [
-              2,
-              4
-            ],
-            [
-              2,
-              7
-            ],
-            [
-              2,
-              8
+              3,
+              9
             ],
             [
               4,
-              7
-            ],
-            [
-              4,
-              8
+              9
             ]
           ],
           "mirror_channels": [
             [
-              14,
-              16
+              9,
+              15
             ],
             [
-              11,
-              16
-            ],
-            [
-              10,
-              16
-            ],
-            [
-              11,
+              9,
               14
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              11.538,
+              0.0
             ],
             [
-              10,
-              14
+              -8.158999999999999,
+              -9.120000000000001
+            ],
+            [
+              -4.415,
+              -11.620999999999999
             ]
           ]
         },
         {
           "rank": 8,
-          "field_id": 29,
+          "field_id": 38,
           "chosen_side": "negative",
-          "dcor_left_right": 0.9982643299189177,
-          "dcor_to_reference": 0.9982774408562919,
-          "residual_negative": 0.0017331342738211458,
-          "residual_positive": 1.3018336181544143e-06,
-          "anomaly_score": 0.7194703217090269,
+          "dcor_left_right": 0.997123899067531,
+          "dcor_to_reference": 0.9971371182245868,
+          "residual_negative": 0.01917977413399097,
+          "residual_positive": 1.2101527234098786e-06,
+          "anomaly_score": 0.2970709615222865,
           "channels": [
             [
               2,
-              4
-            ],
-            [
-              2,
-              5
+              7
             ],
             [
               2,
               8
             ],
             [
-              4,
-              8
+              3,
+              7
             ],
             [
-              5,
+              3,
               8
             ]
           ],
           "mirror_channels": [
             [
-              14,
-              16
-            ],
-            [
-              13,
+              11,
               16
             ],
             [
@@ -2400,23 +2606,42 @@ window.EVSLA_RESULTS = {
               16
             ],
             [
-              10,
-              14
+              11,
+              15
             ],
             [
               10,
-              13
+              15
+            ]
+          ],
+          "polygon_local_cm": [
+            [
+              -10.0,
+              0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              10.0,
+              -0.0
+            ],
+            [
+              -10.0,
+              -0.0
             ]
           ]
         }
       ],
-      "runtime_s": 9.044107652967796
+      "runtime_s": 9.56916756904684
     }
   ],
   "notes": [
     "The paper's CST/MIDA 3-D head file is not available in this repository, so this is a reproducible 2-D EVSLA reproduction using a MIDA-like transverse ellipse and the paper's dielectric ranges.",
     "The article's simulation sampled 1001 frequency points; this reproduction keeps 1001 points but uses the requested 2.0-5.5 GHz band.",
     "The symmetry axis is the line connecting antenna 1 and antenna 9.",
+    "Antenna 1 and antenna 9 are included through axis-anchored triangular mirror fields, such as 1-8-7 versus 1-10-11.",
     "The display image multiplies EVSLA statistical-field support with frequency-domain residual matched response to avoid broad bright regions from field support alone."
   ]
 };

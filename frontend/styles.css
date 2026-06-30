@@ -30,7 +30,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -98,6 +99,131 @@ h3 {
   color: var(--muted);
   font-size: 13px;
   font-weight: 700;
+}
+
+.control-desk {
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: var(--shadow);
+}
+
+.control-form {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.15fr) minmax(280px, 1.15fr) minmax(240px, 0.8fr);
+  gap: 1px;
+  overflow: hidden;
+}
+
+.control-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-content: start;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.compact-controls {
+  grid-template-columns: 1fr;
+}
+
+.group-title {
+  grid-column: 1 / -1;
+  color: var(--teal);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.control-group label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.control-group label span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.control-group input,
+.control-group select {
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 9px;
+  background: #fbfcfa;
+  color: var(--ink);
+  outline: none;
+}
+
+.control-group input:focus,
+.control-group select:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(46, 139, 136, 0.14);
+}
+
+.run-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.run-actions button {
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 10px;
+  background: #fbfcfa;
+  color: var(--ink);
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.run-actions button:first-child {
+  border-color: rgba(46, 139, 136, 0.42);
+  background: var(--teal);
+  color: #fff;
+}
+
+.run-actions button:hover {
+  transform: translateY(-1px);
+}
+
+.run-actions button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+  transform: none;
+}
+
+.run-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #f8faf7;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.run-message strong {
+  color: var(--ink);
+}
+
+.run-message a {
+  color: var(--teal);
+  font-weight: 900;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .workspace {
@@ -338,6 +464,16 @@ h3 {
   font-weight: 900;
 }
 
+.empty-state {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcfa;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
 .parameter-strip {
   display: grid;
   grid-template-columns: repeat(6, minmax(120px, 1fr));
@@ -352,6 +488,21 @@ h3 {
 }
 
 @media (max-width: 1180px) {
+  .control-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .compact-controls {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .compact-controls .group-title,
+  .compact-controls .run-actions,
+  .compact-controls .run-message {
+    grid-column: 1 / -1;
+  }
+
   .workspace {
     grid-template-columns: 190px 1fr;
   }
@@ -384,8 +535,18 @@ h3 {
 
   .workspace,
   .side-pane,
+  .control-form,
+  .control-group,
+  .compact-controls,
   .parameter-strip {
     grid-template-columns: 1fr;
+  }
+
+  .compact-controls,
+  .compact-controls .group-title,
+  .compact-controls .run-actions,
+  .compact-controls .run-message {
+    grid-column: auto;
   }
 
   .scenario-list {

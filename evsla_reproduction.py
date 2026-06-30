@@ -107,10 +107,11 @@ class Scenario:
 
 @dataclass
 class FieldCandidate:
-    """四天线镜像统计场及其 EVSLA 评分结果。
+    """镜像统计场及其 EVSLA 评分结果。
 
     negative/positive 表示以 1-9 对称轴分割后的两侧局部坐标区域。
-    每个统计场由一侧 4 个天线形成，再通过镜像映射得到另一侧对应天线和通道。
+    统计场可以由半侧 4 个天线形成，也可以由 1/9 号轴上天线和一侧相邻天线对
+    形成轴锚定三角场；二者都会通过镜像映射得到另一侧对应天线和通道。
     """
 
     field_id: int
@@ -284,27 +285,27 @@ def generate_fields(
     phantom: PhantomConfig,
     config: ExperimentConfig,
 ) -> list[FieldCandidate]:
-    """生成 EVSLA 四天线镜像统计场。
+    """生成 EVSLA 镜像统计场。
 
-    论文中的统计场由四个相邻半侧天线围成，并与对侧镜像统计场比较。
-    这里先从局部 left-right 坐标为负的一侧枚举四天线组合，再通过镜像映射
-    得到正侧对应组合。每个组合内的有效双站通道用于后续多变量 dCorr。
+    主要统计场由四个半侧天线围成，并与对侧镜像统计场比较。由于当前真实
+    对称轴穿过 1 号和 9 号天线，轴上天线本身也可以和一侧相邻天线对形成
+    三角统计场，例如 1-8-7 与 1-10-11。这里同时生成这两类统计场，
+    每个场内的有效双站通道用于后续多变量 dCorr。
     """
 
     signed = antennas_local[:, 1]
     negative_side = sorted(np.flatnonzero(signed < 0), key=lambda idx: antennas_local[idx, 0])
+    axis_side = sorted(
+        np.flatnonzero(np.abs(signed) <= max(config.pixel_size_m * 0.10, 1e-10)),
+        key=lambda idx: antennas_local[idx, 0],
+    )
     side_set = set(negative_side)
     candidates: list[FieldCandidate] = []
     field_id = 0
 
     for quadruple in combinations(negative_side, 4):
         # 忽略紧邻天线通道，减少直达耦合过强的通道对统计量的支配。
-        channels = [
-            canonical_channel(a, b)
-            for a, b in combinations(quadruple, 2)
-            if cyclic_distance(a, b, len(antennas_local)) >= 2
-        ]
-        channels = sorted(set(channels))
+        channels = valid_field_channels(quadruple, len(antennas_local))
         if len(channels) < 2:
             continue
         mirror_quadruple = tuple(mapping[idx] for idx in quadruple)
@@ -339,11 +340,60 @@ def generate_fields(
         )
         field_id += 1
 
+    # 轴锚定三角场：1、9 号轴上天线不属于任一半侧，但它们与一侧相邻天线对
+    # 可以形成合法镜像三角区域。用户指出的 1-8-7 与 1-10-11 就属于此类。
+    for axis_idx in axis_side:
+        for first, second in zip(negative_side[:-1], negative_side[1:]):
+            triangle = (int(axis_idx), int(first), int(second))
+            channels = valid_field_channels(triangle, len(antennas_local))
+            if len(channels) < 2:
+                continue
+            mirror_triangle = tuple(mapping[idx] for idx in triangle)
+            if any(idx in side_set and idx != axis_idx for idx in mirror_triangle):
+                continue
+            mirror_channels = tuple(
+                canonical_channel(mapping[a], mapping[b]) for a, b in channels
+            )
+            neg_poly = antennas_local[list(triangle), :]
+            pos_poly = antennas_local[list(mirror_triangle), :]
+            coverage_score = polygon_area_local(neg_poly) * (1.0 + 0.05 * len(channels))
+            candidates.append(
+                FieldCandidate(
+                    field_id=field_id,
+                    side_indices=triangle,
+                    mirror_indices=tuple(int(idx) for idx in mirror_triangle),
+                    side_channels=tuple(channels),
+                    mirror_channels=mirror_channels,
+                    negative_polygon_local=neg_poly,
+                    positive_polygon_local=pos_poly,
+                    anomaly_score=coverage_score,
+                )
+            )
+            field_id += 1
+
     candidates.sort(key=lambda item: (-item.anomaly_score, item.side_indices))
     selected = candidates[: config.candidate_fields]
     for new_id, candidate in enumerate(selected):
         candidate.field_id = new_id
     return selected
+
+
+def valid_field_channels(indices: tuple[int, ...], total_antennas: int) -> tuple[tuple[int, int], ...]:
+    """生成统计场内参与 dCorr 的有效双站通道。
+
+    相邻天线之间直达耦合通常更强，容易掩盖异常散射，因此仍沿用原规则：
+    环形编号距离小于 2 的通道不参与统计。
+    """
+
+    return tuple(
+        sorted(
+            {
+                canonical_channel(a, b)
+                for a, b in combinations(indices, 2)
+                if cyclic_distance(a, b, total_antennas) >= 2
+            }
+        )
+    )
 
 
 def combinations(items: Iterable[int], r: int) -> Iterable[tuple[int, ...]]:
@@ -487,7 +537,12 @@ def simulate_frequency_sparameters(
         path_weight = on_path * endpoint_taper
         d_tx = float(np.linalg.norm(tx - target_center))
         d_rx = float(np.linalg.norm(rx - target_center))
-        scatter_tau = (d_tx + d_rx) / (C0 / np.sqrt(phantom.blood_relative_permittivity))
+        target_eps = (
+            phantom.blood_relative_permittivity
+            if scenario.target_kind == "hemorrhage"
+            else phantom.ischemic_relative_permittivity
+        )
+        scatter_tau = (d_tx + d_rx) / (C0 / np.sqrt(target_eps))
         size_gain = (max(target_radius, 0.004) / 0.025) ** 1.35
         material_sign = 1.0 if scenario.target_kind == "hemorrhage" else -0.72
         contrast = material_sign * scenario.contrast_scale * size_gain
@@ -1009,6 +1064,11 @@ def run_experiment(
     antenna_path: Path,
     output_dir: Path,
     frontend_dir: Path,
+    phantom: PhantomConfig | None = None,
+    config: ExperimentConfig | None = None,
+    scenarios: list[Scenario] | None = None,
+    result_url_prefix: str = "../results",
+    write_frontend_bundle: bool = True,
 ) -> dict:
     """执行完整 EVSLA 仿真实验并导出结果。
 
@@ -1016,8 +1076,8 @@ def run_experiment(
     dCorr 排序 -> 图像重建 -> 保存 PNG/NPZ/JSON/前端数据。
     """
 
-    phantom = PhantomConfig()
-    config = ExperimentConfig()
+    phantom = phantom or PhantomConfig()
+    config = config or ExperimentConfig()
 
     # 所有几何计算都转换到 1-9 轴局部坐标中，保证目标标注和成像网格同轴。
     antennas = load_antennas(antenna_path)
@@ -1032,7 +1092,7 @@ def run_experiment(
 
     axis_values, side_values, head_mask, points_local = make_grid(phantom, config)
     frequencies = np.linspace(config.frequency_min_hz, config.frequency_max_hz, config.frequency_points)
-    scenarios = default_scenarios()
+    scenarios = scenarios or default_scenarios()
     scenario_results = []
 
     start_all = time.perf_counter()
@@ -1085,8 +1145,8 @@ def run_experiment(
                 "local_center_cm": [scenario.local_center_m[0] * 100.0, scenario.local_center_m[1] * 100.0],
                 "contrast_scale": scenario.contrast_scale,
                 "description": scenario.description,
-                "image": f"../results/{png_name}",
-                "array": f"../results/{npz_name}",
+                "image": f"{result_url_prefix.rstrip('/')}/{png_name}",
+                "array": f"{result_url_prefix.rstrip('/')}/{npz_name}",
                 "metrics": metrics,
                 "top_fields": [
                     {
@@ -1100,6 +1160,14 @@ def run_experiment(
                         "anomaly_score": field.anomaly_score,
                         "channels": [[int(a + 1), int(b + 1)] for a, b in field.side_channels],
                         "mirror_channels": [[int(a + 1), int(b + 1)] for a, b in field.mirror_channels],
+                        "polygon_local_cm": (
+                            (
+                                field.negative_polygon_local
+                                if field.chosen_side == "negative"
+                                else field.positive_polygon_local
+                            )
+                            * 100.0
+                        ).tolist(),
                     }
                     for field in selected[:8]
                 ],
@@ -1138,13 +1206,15 @@ def run_experiment(
             "The paper's CST/MIDA 3-D head file is not available in this repository, so this is a reproducible 2-D EVSLA reproduction using a MIDA-like transverse ellipse and the paper's dielectric ranges.",
             "The article's simulation sampled 1001 frequency points; this reproduction keeps 1001 points but uses the requested 2.0-5.5 GHz band.",
             "The symmetry axis is the line connecting antenna 1 and antenna 9.",
+            "Antenna 1 and antenna 9 are included through axis-anchored triangular mirror fields, such as 1-8-7 versus 1-10-11.",
             "The display image multiplies EVSLA statistical-field support with frequency-domain residual matched response to avoid broad bright regions from field support alone.",
         ],
     }
 
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "evsla_summary.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
-    write_frontend_data(frontend_dir / "evsla_results.js", metadata)
+    if write_frontend_bundle:
+        write_frontend_data(frontend_dir / "evsla_results.js", metadata)
     return metadata
 
 

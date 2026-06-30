@@ -7,6 +7,7 @@
 ```text
 EVSLA/
 ├── evsla_reproduction.py          # 主仿真、成像和导出脚本
+├── server.py                      # 交互式前端后端服务
 ├── README.md                      # 快速运行说明
 ├── docs/
 │   ├── reproduction_notes.md      # 实验参数、设置和实现方法
@@ -30,7 +31,7 @@ EVSLA/
 2. 从 `antenna_locations_16.xlsx` 读取 16 天线坐标。
 3. 用 1 号和 9 号天线建立局部坐标系。
 4. 将天线转换到局部坐标，并计算镜像天线映射。
-5. 枚举四天线镜像统计场。
+5. 枚举半侧四天线镜像统计场和轴锚定三角镜像统计场。
 6. 为每个异常场景合成参考 S 参数和异常 S 参数。
 7. 将频域 S 参数转为时域信号。
 8. 计算每个统计场的 dCorr 和异常分数。
@@ -38,7 +39,7 @@ EVSLA/
 10. 渲染 PNG，保存 NPZ，计算指标。
 11. 写出 `evsla_summary.json` 和 `frontend/evsla_results.js`。
 
-前端不重新计算仿真。`frontend/app.js` 只读取 `window.EVSLA_RESULTS`，展示参数、结果图、指标、top 统计场和几何 canvas。
+前端不在浏览器中重新计算仿真。`frontend/app.js` 读取 `window.EVSLA_RESULTS` 展示已有结果；当页面由 `server.py` 托管时，前端会把可调参数提交到 `/api/run`，由后端调用同一套 Python EVSLA 代码生成新结果。
 
 ## 配置类
 
@@ -90,10 +91,10 @@ EVSLA/
 
 ### `FieldCandidate`
 
-`FieldCandidate` 表示一个 EVSLA 四天线镜像统计场。它同时保存几何信息和运行时评分：
+`FieldCandidate` 表示一个 EVSLA 镜像统计场。它可以是半侧四天线场，也可以是 1/9 号轴上天线锚定的三角场，同时保存几何信息和运行时评分：
 
-- `side_indices`：负侧四天线编号，0-based。
-- `mirror_indices`：镜像侧四天线编号，0-based。
+- `side_indices`：负侧天线编号，0-based；三角场中会包含 1 或 9 号轴上天线。
+- `mirror_indices`：镜像侧对应天线编号，0-based。
 - `side_channels`：负侧双站通道。
 - `mirror_channels`：镜像侧双站通道。
 - `negative_polygon_local`：负侧统计场多边形。
@@ -162,12 +163,13 @@ world = origin + axis * u + side * n
 
 1. 取 `left-right < 0` 的半侧天线作为枚举基础。
 2. 按 axis 坐标排序。
-3. 枚举四天线组合。
+3. 枚举半侧四天线组合。
 4. 对组合内天线生成双站通道。
 5. 过滤环形距离小于 2 的相邻通道。
 6. 用 `mirror_mapping` 生成镜像四天线和镜像通道。
-7. 根据四天线 axis 范围生成统计场多边形。
-8. 按覆盖面积和通道数排序，取最多 `candidate_fields` 个。
+7. 根据四天线 axis 范围生成四边形统计场。
+8. 额外枚举 1、9 号轴上天线与半侧相邻天线对形成的三角统计场。
+9. 按覆盖面积和通道数排序，取最多 `candidate_fields` 个。
 
 ### `half_field_polygon()`
 
@@ -179,6 +181,19 @@ world = origin + axis * u + side * n
 - 正侧统计场通过负侧多边形的 `side` 分量取反得到。
 
 统计场的作用是给出粗空间支持，不直接决定最终亮区面积。
+
+### 轴锚定三角统计场
+
+1 号和 9 号天线落在真实对称轴上，既不属于 `left-right < 0`，也不属于 `left-right > 0`。旧实现只枚举半侧四天线组合，因此会漏掉以轴上天线为顶点的对称三角区域。
+
+当前实现会把 1、9 号天线作为轴上锚点，与半侧相邻天线对构成三角场，再通过镜像映射得到对侧三角场。例如：
+
+```text
+负侧三角场：1-8-7
+正侧镜像场：1-10-11
+```
+
+这两块区域关于 1-9 轴对称，因此现在会参与 dCorr 排序和后续重建。相邻边通道仍按统一规则过滤，通常保留轴上天线到两个半侧天线的长通道。
 
 ## 前向仿真实现
 
@@ -348,6 +363,44 @@ display_image = normalize(smoothed)^display_power
 - `side_values`：left-right 坐标数组。
 - `target_mask`：真实目标区域掩膜。
 
+## 交互式前端与后端
+
+### `server.py`
+
+`server.py` 使用 Python 标准库 `ThreadingHTTPServer` 实现，不依赖额外 Web 框架。启动命令：
+
+```bash
+cd EVSLA
+python server.py --port 8010
+```
+
+访问：
+
+```text
+http://127.0.0.1:8010/frontend/index.html
+```
+
+服务端路由：
+
+- `GET /`：跳转到 `/frontend/index.html`。
+- `GET /api/health`：返回健康检查 JSON。
+- `POST /api/run`：接收前端参数，运行一次自定义仿真，返回新的 metadata。
+- 其他路径：按静态文件服务，从 EVSLA 目录读取 `frontend/`、`results/` 等文件。
+
+`POST /api/run` 的参数分为三组：
+
+- `scenario`：异常类型、直径、局部中心坐标和对比强度。
+- `phantom`：头颅半轴、正常脑组织/出血/缺血相对介电常数。
+- `config`：频率最小值、最大值和采样点数量。
+
+后端会进行范围校验，避免目标中心超出头颅椭圆边界，也避免采样点过大导致 dCorr 计算过慢。每次运行输出到：
+
+```text
+EVSLA/results/runs/<运行编号>/
+```
+
+该目录包含本次运行的 PNG、NPZ 和 `evsla_summary.json`。`results/runs/` 已加入 `.gitignore`，用于存放临时演示输出。
+
 ## 前端实现
 
 ### `frontend/evsla_results.js`
@@ -365,11 +418,13 @@ window.EVSLA_RESULTS = { ... };
 主要职责：
 
 - 初始化参数栏。
+- 初始化可调参数表单。
 - 生成场景按钮。
 - 切换场景结果图。
 - 显示定位误差、面积因子和峰值。
 - 显示 top 统计场通道。
-- 用 canvas 绘制天线、头颅椭圆、真实目标、对称轴和 top 通道。
+- 用 canvas 绘制天线、头颅椭圆、真实目标、对称轴、top 统计场多边形和 top 通道。
+- 通过 `/api/run` 提交自定义仿真参数，并用返回的 metadata 刷新结果区。
 
 Canvas 使用 `antenna_coordinates_local_m`，因此它与 Python 成像图使用相同局部坐标。
 
@@ -427,6 +482,7 @@ axis_antennas: tuple[int, int] = (1, 9)
 
 ```bash
 python -m py_compile EVSLA/evsla_reproduction.py
+python -m py_compile EVSLA/server.py
 node --check EVSLA/frontend/app.js
 ```
 
@@ -437,3 +493,10 @@ python EVSLA/evsla_reproduction.py
 ```
 
 完整运行会覆盖 `EVSLA/results/` 中的结果文件和 `EVSLA/frontend/evsla_results.js`。
+
+启动交互式前端：
+
+```bash
+cd EVSLA
+python server.py --port 8010
+```
