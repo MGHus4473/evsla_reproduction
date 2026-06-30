@@ -47,6 +47,7 @@
     ischemicEps: document.getElementById("ischemicEps"),
     antennaRadius: document.getElementById("antennaRadius"),
     antennaFile: document.getElementById("antennaFile"),
+    fieldGeometryMode: document.getElementById("fieldGeometryMode"),
     colorMap: document.getElementById("colorMap"),
     colorLow: document.getElementById("colorLow"),
     colorMid: document.getElementById("colorMid"),
@@ -135,6 +136,7 @@
     els.bloodEps.value = formatInput(data.phantom.blood_relative_permittivity, 1);
     els.ischemicEps.value = formatInput(data.phantom.ischemic_relative_permittivity, 1);
     els.antennaRadius.value = formatInput(antennaRingRadius(data) * 100, 1);
+    els.fieldGeometryMode.value = data.config?.field_geometry_mode || "triangular";
     els.colorMap.value = data.config?.color_map || "magma";
     els.colorLow.value = data.config?.colorbar_low_color || "#000000";
     els.colorMid.value = data.config?.colorbar_mid_color || "#8a2fa8";
@@ -203,6 +205,10 @@
   function renderProcess() {
     // 流程区与 Python 主流程一一对应，频段和采样点跟随当前结果刷新。
     const config = resultData.config;
+    const fieldGeometryText =
+      config.field_geometry_mode === "quadrilateral"
+        ? "使用 xiangsidu.m 固定四边形候选场，并按当前对称轴生成镜像四边形统计场。"
+        : "生成半侧四天线、同侧和跨轴轴锚定三角镜像统计场。";
     const realMode = resultData.real_data?.reconstruction_mode || "evsla";
     const realReconstructionSteps =
       realMode === "point"
@@ -211,7 +217,7 @@
             ["反投影", "按通道残差能量加权累加自由空间点散射响应，输出单点定位图。"],
           ]
         : [
-            ["dCorr 统计", "生成半侧四天线、同侧和跨轴轴锚定三角镜像统计场，计算左右侧多变量距离相关。"],
+            ["dCorr 统计", `${fieldGeometryText} 计算左右侧多变量距离相关。`],
             ["统计场成像", "把 top 统计场的不相似度写入异常侧镜像区域，并做 5 像素平滑。"],
           ];
     const process =
@@ -233,7 +239,7 @@
         ).toFixed(1)} GHz 的 ${config.frequency_points} 点 multistatic S 参数。`,
       ],
       ["时域转换", "对每条 S 参数做 IFFT，得到论文 EVSLA 使用的时域信号。"],
-      ["dCorr 统计", "生成半侧四天线、同侧和跨轴轴锚定三角镜像统计场，计算左右侧多变量距离相关。"],
+      ["dCorr 统计", `${fieldGeometryText} 计算左右侧多变量距离相关。`],
       ["残差校准", "用参考场残差决定异常侧和 top 统计场，降低阵列非完美镜像误差。"],
       ["统计场成像", "将 top 镜像统计场的不相似度映射到异常侧区域，并做 5 像素平滑。"],
     ];
@@ -564,6 +570,7 @@
       colorbar_low_color: els.colorLow.value,
       colorbar_mid_color: els.colorMid.value,
       colorbar_high_color: els.colorHigh.value,
+      field_geometry_mode: els.fieldGeometryMode.value,
       axis_mode: els.axisMode.value,
       axis_antenna_a: Math.round(numberFromInput(els.axisAntennaA)),
       axis_antenna_b: Math.round(numberFromInput(els.axisAntennaB)),
@@ -845,6 +852,9 @@
     const hexPattern = /^#[0-9a-fA-F]{6}$/;
     if (![config.colorbar_low_color, config.colorbar_mid_color, config.colorbar_high_color].every((value) => hexPattern.test(value))) {
       return "自定义色条颜色必须是 #RRGGBB";
+    }
+    if (!["triangular", "quadrilateral"].includes(config.field_geometry_mode)) {
+      return "统计场几何无效";
     }
     if (!["line", "center"].includes(config.axis_mode)) {
       return "对称轴模式无效";

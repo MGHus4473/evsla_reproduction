@@ -26,7 +26,7 @@ Brankovic et al., *Unsupervised Algorithm for Brain Anomalies Localization in El
 | 频率采样点 | 1001 | 1001 |
 | 论文频段 | 0.5-2.0 GHz | 按要求改为 2.0-5.5 GHz |
 | 天线数 | 14 | 16 |
-| 统计场 | 四天线镜像统计场 | 半侧四天线镜像场 + 同侧/跨轴轴锚定三角镜像场 |
+| 统计场 | 四天线镜像统计场 | 可选三角形几何或 `xiangsidu.m` 固定四边形几何 |
 | 像素大小 | 3 mm x 3 mm | 3 mm x 3 mm |
 | 平滑 | 5 像素移动平均 | 5 像素移动平均 |
 | 耦合介质 | 相对介电常数 45，电导率 0.1 S/m | 相同记录在 `PhantomConfig` |
@@ -86,7 +86,7 @@ Brankovic et al., *Unsupervised Algorithm for Brain Anomalies Localization in El
 | 成像像素大小 | 0.003 m |
 | 平滑窗口 | 5 像素 |
 | 候选统计场上限 | 51 |
-| 当前有效统计场数量 | 45 |
+| 当前有效统计场数量 | 由 `field_geometry_mode` 决定，最多 51 |
 | 参与重建的 top 统计场 | 30 |
 | 显示图幂次增强 | 1.8 |
 | PNG 色图 | 默认 `magma`，可选预设或自定义三色 |
@@ -101,11 +101,12 @@ Brankovic et al., *Unsupervised Algorithm for Brain Anomalies Localization in El
 - 异常类型、直径、局部 axis 坐标、局部 left-right 坐标和对比强度。
 - 频率最小值、最大值和采样点数量；采样点数量限制为 8-1501，以控制 dCorr 计算量。
 - 显示配色：可选择 Matplotlib 预设色图，或选择 `custom` 后用低值、中值、高值三种颜色生成 color bar。
+- 统计场几何：可选择 `triangular` 三角/半侧场，或 `quadrilateral` 固定四边形场；四边形候选来自 `cluster_matlab/xiangsidu.m`，镜像侧按当前对称轴重新计算。
 - 对称轴位置：可选择两个天线的连线，也可选择阵列中心到两个天线中点的轴；两个天线编号必须为 1-16 且不能相同。
 - 真实数据对称轴估计：上传真实数据和可选背景数据后，可先点击“寻找对称轴”。程序枚举两天线连线轴和阵列中心到两天线中点轴，对每条假定轴生成理论镜像统计场，用非异常区域的左右对称性、几何一致性和统计场可用性综合排序；综合分数越高越可能是真实对称轴，并会写回前端对称轴参数。
 - 真实 `.txt/.mat` 数据导入；真实模式固定使用 8 个频点，成像半径自动设为天线阵列最大半径。可上传一个或多个背景 `.txt/.mat` 文件作为参考，未上传背景时使用“背景 εr”生成均匀脑背景参考场。背景 εr 只要求大于 0，真空可填 1。真实重建默认使用“EVSLA 统计场”：将镜像统计场不相似度映射到异常侧区域；点目标反投影模式仍可选，但只作为自由空间单点合成数据对照。真实模式不安放仿真出血/缺血位置，不使用异常目标中心、直径或类型参数。
 
-真实数据成像的算法参数从 `EVSLA/config.yaml` 的 `real_data` 段读取。当前默认值保留连续响应图，不做连通域删除，也不裁掉低分位像素，并固定使用 top 30 个统计场参与成像，避免自适应阈值把有效区域压缩到少量三角场。EVSLA 模式不使用频域残差反投影；若需要调整亮区大小，优先调整 `top_fields`、`adaptive_top_fields` 和 `display_power`。`EVSLA/仿真数据/parameter_sweep_2.txt` 是合成测试文件，不作为真实数据算法优化依据。
+真实数据成像的算法参数从 `EVSLA/config.yaml` 的 `real_data` 段读取。当前默认值保留连续响应图，不做连通域删除，也不裁掉低分位像素，并固定使用 top 30 个统计场参与成像，避免自适应阈值把有效区域压缩到少量场。EVSLA 模式不使用频域残差反投影；若需要调整亮区大小，优先调整 `top_fields`、`field_geometry_mode`、`adaptive_top_fields` 和 `display_power`。`EVSLA/仿真数据/parameter_sweep_2.txt` 是合成测试文件，不作为真实数据算法优化依据。
 
 真实数据 `.txt` 的列解释为：
 
@@ -150,7 +151,7 @@ Brankovic et al., *Unsupervised Algorithm for Brain Anomalies Localization in El
 
 ### 2. 生成镜像统计场
 
-`mirror_mapping()` 将每个天线关于当前对称轴反射，再寻找最近的真实天线作为镜像天线。`generate_fields()` 从 `left-right < 0` 一侧枚举四天线组合，并生成对侧镜像组合。若当前对称轴正好穿过某些天线，这些轴上天线不能简单归入某一半侧；它们会作为轴上锚点，与一侧相邻天线对构成同侧三角统计场，也会与轴两侧近邻天线构成跨轴三角统计场，再映射到对应镜像三角场。
+`mirror_mapping()` 将每个天线关于当前对称轴反射，再寻找最近的真实天线作为镜像天线。`generate_fields()` 按 `field_geometry_mode` 选择统计场几何。`triangular` 模式从 `left-right < 0` 一侧枚举四天线组合，并生成对侧镜像组合；若当前对称轴正好穿过某些天线，这些轴上天线不能简单归入某一半侧，它们会作为轴上锚点，与一侧相邻天线对构成同侧三角统计场，也会与轴两侧近邻天线构成跨轴三角统计场，再映射到对应镜像三角场。`quadrilateral` 模式使用 `xiangsidu.m` 的固定四边形候选编号，并依据当前对称轴的 `mirror_mapping()` 生成镜像四边形。
 
 每个统计场包含：
 

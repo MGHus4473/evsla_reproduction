@@ -74,6 +74,7 @@ EVSLA/
 - `smoothing_pixels = 5`。
 - `candidate_fields = 51`。
 - `top_fields = 30`。
+- `field_geometry_mode = "triangular"`：统计场几何模式；`"quadrilateral"` 使用 `xiangsidu.m` 固定四边形候选表。
 - `display_power = 1.8`。
 - `display_floor_percentile = 0.0`：显示图低值地板；真实数据默认不裁剪低分位区域。
 - `backprojection_power = 2.6`：兼容旧配置，EVSLA 统计场模式不再使用。
@@ -86,7 +87,7 @@ EVSLA/
 - `random_seed = 20260630`。
 - `axis_mode = "line"`：默认使用两个天线的连线；`"center"` 表示阵列中心到两个天线中点的轴。
 - `axis_antennas = (1, 9)`：默认对称轴参考天线。
-- `antenna_ring_radius_m`：可选天线圈半径；为空时使用 Excel 原始坐标，设置后在局部坐标中等比例缩放天线阵列。
+- `antenna_ring_radius_m = 0.125`：仿真默认天线圈半径 12.5 cm；显式传入 `None` 时使用坐标表原始半径。
 - `color_map` 和 `colorbar_*_color`：控制 PNG 输出的 color bar。`color_map="custom"` 时使用低值、中值、高值三色生成线性色图。
 
 仿真默认值由这个类给出。真实数据成像会先读取 `config.yaml` 的 `real_data` 段覆盖其中一部分参数，因此调整真实数据显示和剪枝强度时优先改 `config.yaml`，不要在算法函数中硬编码。
@@ -168,7 +169,7 @@ side = (point - origin) dot n
 
 ### `scale_antenna_ring()`
 
-天线圈半径定义为局部坐标中 16 个天线点到原点的最大距离。当前默认 Excel 坐标的半径为约 12.5 cm。前端提交 `antenna_ring_radius_cm` 后，后端会在局部坐标中把所有天线点按同一比例缩放，再转换回世界坐标写入 metadata。若天线半径留空，则使用表格中的原始半径。该缩放只影响本次仿真或真实数据成像，不修改 `antenna_locations_16.xlsx` 或上传文件。
+天线圈半径定义为局部坐标中 16 个天线点到原点的最大距离。仿真配置默认把阵列缩放到 12.5 cm；前端提交 `antenna_ring_radius_cm` 后，后端会在局部坐标中把所有天线点按同一比例缩放，再转换回世界坐标写入 metadata。若天线半径留空并显式传入 `None`，则使用表格中的原始半径。该缩放只影响本次仿真或真实数据成像，不修改 `antenna_locations_16.xlsx` 或上传文件。
 
 `to_world()` 做相反变换：
 
@@ -193,7 +194,12 @@ world = origin + axis * u + side * n
 
 ### `generate_fields()`
 
-输入为局部天线坐标、镜像映射、头模参数和实验配置。主要步骤：
+输入为局部天线坐标、镜像映射、头模参数和实验配置。该函数先读取 `field_geometry_mode`：
+
+- `triangular`：调用 `generate_triangular_fields()`，生成半侧四边形场、同侧轴锚定三角场和跨轴轴锚定三角场。
+- `quadrilateral`：调用 `generate_fixed_quadrilateral_fields()`，使用 `cluster_matlab/xiangsidu.m` 中的固定四边形候选编号，再根据当前对称轴的 `mirror_mapping()` 生成镜像四边形。
+
+`triangular` 模式主要步骤：
 
 1. 取 `left-right < 0` 的半侧天线作为枚举基础。
 2. 按 axis 坐标排序。
@@ -205,6 +211,8 @@ world = origin + axis * u + side * n
 8. 额外枚举 1、9 号轴上天线与半侧相邻天线对形成的同侧三角统计场。
 9. 枚举轴上天线与轴两侧近邻天线形成的跨轴三角统计场，并用镜像场 key 去重。
 10. 按覆盖面积和通道数排序，取最多 `candidate_fields` 个。
+
+`quadrilateral` 模式不会使用 `xiangsidu.m` 中固定的 `i -> 17-i` 镜像规则，而是只沿用其候选四边形编号表。对于每个四边形，代码使用当前运行的对称轴映射 `mapping[idx]` 生成镜像四边形，因此 1-9 轴、其他天线连线轴和中心-中点轴都能复用同一候选表。
 
 ### `half_field_polygon()`
 

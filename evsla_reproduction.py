@@ -45,6 +45,62 @@ from scipy.spatial.distance import pdist, squareform
 C0 = 299_792_458.0
 CONFIG_PATH = Path(__file__).resolve().with_name("config.yaml")
 
+# `cluster_matlab/xiangsidu.m` 中预定义的 16 天线固定四边形候选场。
+# 这里保留 1-based 天线编号，生成统计场时再转换为 Python 的 0-based 索引。
+FIXED_XIANGSIDU_QUADRILATERALS_1BASED: tuple[tuple[int, int, int, int], ...] = (
+    (1, 3, 13, 15),
+    (2, 4, 14, 16),
+    (1, 4, 13, 16),
+    (1, 3, 14, 16),
+    (2, 4, 13, 15),
+    (5, 7, 9, 11),
+    (6, 8, 10, 12),
+    (5, 8, 9, 12),
+    (5, 7, 10, 12),
+    (6, 8, 9, 11),
+    (1, 5, 10, 14),
+    (2, 6, 9, 15),
+    (3, 7, 10, 16),
+    (4, 8, 9, 13),
+    (1, 6, 11, 16),
+    (2, 7, 10, 13),
+    (3, 8, 11, 14),
+    (4, 5, 12, 15),
+    (1, 7, 11, 16),
+    (2, 8, 10, 13),
+    (3, 5, 10, 14),
+    (4, 6, 11, 15),
+    (1, 8, 11, 14),
+    (2, 5, 12, 15),
+    (3, 6, 9, 16),
+    (4, 7, 11, 13),
+    (1, 4, 14, 15),
+    (5, 8, 10, 12),
+    (3, 5, 13, 15),
+    (7, 9, 10, 12),
+    (1, 3, 5, 7),
+    (6, 8, 13, 15),
+    (2, 4, 6, 8),
+    (5, 7, 14, 16),
+    (1, 5, 9, 13),
+    (5, 7, 13, 15),
+    (6, 8, 14, 16),
+    (1, 6, 9, 14),
+    (2, 7, 12, 15),
+    (3, 8, 10, 16),
+    (4, 6, 11, 16),
+    (1, 7, 12, 14),
+    (2, 6, 11, 15),
+    (3, 7, 10, 16),
+    (4, 8, 9, 14),
+    (1, 8, 10, 14),
+    (2, 7, 9, 13),
+    (3, 6, 11, 15),
+    (4, 7, 10, 15),
+    (1, 5, 10, 14),
+    (2, 6, 12, 14),
+)
+
 
 @dataclass(frozen=True)
 class PhantomConfig:
@@ -97,6 +153,7 @@ class ExperimentConfig:
     # 候选统计场数量和最终参与重建的 top 统计场数量。
     candidate_fields: int = 51
     top_fields: int = 30
+    field_geometry_mode: str = "triangular"
     adaptive_top_fields: bool = False
     max_adaptive_top_fields: int = 30
     field_score_mad_multiplier: float = 1.5
@@ -118,8 +175,8 @@ class ExperimentConfig:
     axis_mode: str = "line"
     axis_antennas: tuple[int, int] = (1, 9)
 
-    # 可选天线环半径。为空时使用 Excel 原始坐标；设置后在局部坐标中等比例缩放阵列。
-    antenna_ring_radius_m: float | None = None
+    # 仿真默认天线环半径为 12.5 cm；显式传入 None 时使用坐标表原始半径。
+    antenna_ring_radius_m: float | None = 0.125
 
     # PNG 输出色条配色。`custom` 时使用低/中/高三色生成线性色图。
     color_map: str = "magma"
@@ -230,6 +287,7 @@ REAL_DATA_CONFIG_DEFAULTS: dict[str, object] = {
     # 真实数据默认使用连续响应图，不再删除连通域。
     "smoothing_pixels": 5,
     "top_fields": 30,
+    "field_geometry_mode": "triangular",
     "adaptive_top_fields": False,
     "max_adaptive_top_fields": 30,
     "field_score_mad_multiplier": 1.5,
@@ -1033,12 +1091,84 @@ def generate_fields(
     phantom: PhantomConfig,
     config: ExperimentConfig,
 ) -> list[FieldCandidate]:
-    """生成 EVSLA 镜像统计场。
+    """按当前几何模式生成 EVSLA 镜像统计场。"""
+
+    if config.field_geometry_mode == "triangular":
+        return generate_triangular_fields(antennas_local, mapping, phantom, config)
+    if config.field_geometry_mode == "quadrilateral":
+        return generate_fixed_quadrilateral_fields(antennas_local, mapping, config)
+    raise ValueError("统计场几何模式必须是 triangular 或 quadrilateral")
+
+
+def add_field_candidate(
+    candidates: list[FieldCandidate],
+    used_field_pairs: set[tuple[tuple[int, ...], tuple[int, ...]]],
+    antennas_local: np.ndarray,
+    mapping: dict[int, int],
+    indices: tuple[int, ...],
+    mirror_indices: tuple[int, ...],
+    negative_polygon: np.ndarray,
+    positive_polygon: np.ndarray,
+    allow_duplicate: bool = False,
+    allow_self_mirror: bool = False,
+) -> None:
+    """添加一个镜像统计场，可按几何模式选择是否过滤自镜像和重复场。"""
+
+    side_tuple = tuple(int(idx) for idx in indices)
+    mirror_tuple = tuple(int(idx) for idx in mirror_indices)
+    if not allow_self_mirror and tuple(sorted(side_tuple)) == tuple(sorted(mirror_tuple)):
+        return
+    field_key = canonical_field_pair_key(side_tuple, mirror_tuple)
+    if not allow_duplicate and field_key in used_field_pairs:
+        return
+
+    # 忽略紧邻天线通道，减少直达耦合过强的通道对统计量的支配。
+    channels = valid_field_channels(side_tuple, len(antennas_local))
+    if len(channels) < 2:
+        return
+    mirror_channels = tuple(
+        canonical_channel(mapping[a], mapping[b]) for a, b in channels
+    )
+    coverage_score = polygon_area_local(negative_polygon) * (1.0 + 0.05 * len(channels))
+
+    if not allow_duplicate:
+        used_field_pairs.add(field_key)
+    candidates.append(
+        FieldCandidate(
+            field_id=len(candidates),
+            side_indices=side_tuple,
+            mirror_indices=mirror_tuple,
+            side_channels=tuple(channels),
+            mirror_channels=mirror_channels,
+            negative_polygon_local=negative_polygon,
+            positive_polygon_local=positive_polygon,
+            anomaly_score=coverage_score,
+        )
+    )
+
+
+def finalize_field_candidates(candidates: list[FieldCandidate], config: ExperimentConfig) -> list[FieldCandidate]:
+    """按几何覆盖分数裁剪候选场，并重新编号。"""
+
+    candidates.sort(key=lambda item: (-item.anomaly_score, item.side_indices))
+    selected = candidates[: config.candidate_fields]
+    for new_id, candidate in enumerate(selected):
+        candidate.field_id = new_id
+    return selected
+
+
+def generate_triangular_fields(
+    antennas_local: np.ndarray,
+    mapping: dict[int, int],
+    phantom: PhantomConfig,
+    config: ExperimentConfig,
+) -> list[FieldCandidate]:
+    """生成半侧四边形场、同侧三角场和跨轴三角场。
 
     主要统计场由四个半侧天线围成，并与对侧镜像统计场比较。若当前对称轴
     穿过某些天线，轴上天线本身也可以和相邻天线对形成三角统计场。三角场
     不再限制为同一半侧，也会枚举跨越对称轴的轴锚定三角形，再通过镜像映射
-    得到对应统计场。每个场内的有效双站通道用于后续多变量 dCorr。
+    得到对应统计场。
     """
 
     signed = antennas_local[:, 1]
@@ -1058,48 +1188,6 @@ def generate_fields(
     negative_set = set(negative_side)
     candidates: list[FieldCandidate] = []
     used_field_pairs: set[tuple[tuple[int, ...], tuple[int, ...]]] = set()
-    field_id = 0
-
-    def add_candidate(
-        indices: tuple[int, ...],
-        mirror_indices: tuple[int, ...],
-        negative_polygon: np.ndarray,
-        positive_polygon: np.ndarray,
-    ) -> None:
-        """添加一个镜像统计场，并过滤自镜像和重复几何。"""
-
-        nonlocal field_id
-        side_tuple = tuple(int(idx) for idx in indices)
-        mirror_tuple = tuple(int(idx) for idx in mirror_indices)
-        if tuple(sorted(side_tuple)) == tuple(sorted(mirror_tuple)):
-            return
-        field_key = canonical_field_pair_key(side_tuple, mirror_tuple)
-        if field_key in used_field_pairs:
-            return
-
-        # 忽略紧邻天线通道，减少直达耦合过强的通道对统计量的支配。
-        channels = valid_field_channels(side_tuple, len(antennas_local))
-        if len(channels) < 2:
-            return
-        mirror_channels = tuple(
-            canonical_channel(mapping[a], mapping[b]) for a, b in channels
-        )
-        coverage_score = polygon_area_local(negative_polygon) * (1.0 + 0.05 * len(channels))
-
-        used_field_pairs.add(field_key)
-        candidates.append(
-            FieldCandidate(
-                field_id=field_id,
-                side_indices=side_tuple,
-                mirror_indices=mirror_tuple,
-                side_channels=tuple(channels),
-                mirror_channels=mirror_channels,
-                negative_polygon_local=negative_polygon,
-                positive_polygon_local=positive_polygon,
-                anomaly_score=coverage_score,
-            )
-        )
-        field_id += 1
 
     for quadruple in combinations(negative_side, 4):
         mirror_quadruple = tuple(mapping[idx] for idx in quadruple)
@@ -1115,7 +1203,16 @@ def generate_fields(
         neg_poly = half_field_polygon(a_min, a_max, -1.0, phantom)
         pos_poly = neg_poly.copy()
         pos_poly[:, 1] *= -1.0
-        add_candidate(tuple(int(idx) for idx in quadruple), mirror_quadruple, neg_poly, pos_poly)
+        add_field_candidate(
+            candidates,
+            used_field_pairs,
+            antennas_local,
+            mapping,
+            tuple(int(idx) for idx in quadruple),
+            mirror_quadruple,
+            neg_poly,
+            pos_poly,
+        )
 
     # 轴锚定三角场：位于当前对称轴上的天线不属于任一半侧，但它们与一侧
     # 相邻天线对可以形成合法镜像三角区域；默认 1-9 轴会包含 1/9 号锚点。
@@ -1127,7 +1224,16 @@ def generate_fields(
                 continue
             neg_poly = ordered_polygon_vertices(antennas_local[list(triangle), :])
             pos_poly = ordered_polygon_vertices(antennas_local[list(mirror_triangle), :])
-            add_candidate(triangle, tuple(int(idx) for idx in mirror_triangle), neg_poly, pos_poly)
+            add_field_candidate(
+                candidates,
+                used_field_pairs,
+                antennas_local,
+                mapping,
+                triangle,
+                tuple(int(idx) for idx in mirror_triangle),
+                neg_poly,
+                pos_poly,
+            )
 
     # 跨轴轴锚定三角场：同一个轴上锚点可以连接左右两侧天线形成穿过对称轴的
     # 三角支持域。只取每个锚点附近的两侧天线，避免远端任意组合生成过宽区域。
@@ -1149,13 +1255,58 @@ def generate_fields(
                     mirror_triangle = tuple(mapping[idx] for idx in triangle)
                     neg_poly = ordered_polygon_vertices(antennas_local[list(triangle), :])
                     pos_poly = ordered_polygon_vertices(antennas_local[list(mirror_triangle), :])
-                    add_candidate(triangle, tuple(int(idx) for idx in mirror_triangle), neg_poly, pos_poly)
+                    add_field_candidate(
+                        candidates,
+                        used_field_pairs,
+                        antennas_local,
+                        mapping,
+                        triangle,
+                        tuple(int(idx) for idx in mirror_triangle),
+                        neg_poly,
+                        pos_poly,
+                    )
 
-    candidates.sort(key=lambda item: (-item.anomaly_score, item.side_indices))
-    selected = candidates[: config.candidate_fields]
-    for new_id, candidate in enumerate(selected):
-        candidate.field_id = new_id
-    return selected
+    return finalize_field_candidates(candidates, config)
+
+
+def generate_fixed_quadrilateral_fields(
+    antennas_local: np.ndarray,
+    mapping: dict[int, int],
+    config: ExperimentConfig,
+) -> list[FieldCandidate]:
+    """使用 `xiangsidu.m` 的固定四边形候选表生成镜像统计场。
+
+    MATLAB 版本默认用 `i -> 17-i` 表示某一固定轴的镜像。这里只沿用
+    候选四边形编号，镜像侧统一由当前对称轴下的 `mapping` 计算，因此
+    当前端切换为其他轴时，四边形统计场也会随轴重新配对。
+    """
+
+    if len(antennas_local) < 16:
+        raise ValueError("固定四边形统计场需要至少 16 个天线坐标")
+
+    candidates: list[FieldCandidate] = []
+    used_field_pairs: set[tuple[tuple[int, ...], tuple[int, ...]]] = set()
+    for quad_1based in FIXED_XIANGSIDU_QUADRILATERALS_1BASED:
+        quad = tuple(int(idx - 1) for idx in quad_1based)
+        if any(idx < 0 or idx >= len(antennas_local) for idx in quad):
+            continue
+        mirror_quad = tuple(mapping[idx] for idx in quad)
+        neg_poly = ordered_polygon_vertices(antennas_local[list(quad), :])
+        pos_poly = ordered_polygon_vertices(antennas_local[list(mirror_quad), :])
+        add_field_candidate(
+            candidates,
+            used_field_pairs,
+            antennas_local,
+            mapping,
+            quad,
+            tuple(int(idx) for idx in mirror_quad),
+            neg_poly,
+            pos_poly,
+            allow_duplicate=True,
+            allow_self_mirror=True,
+        )
+
+    return finalize_field_candidates(candidates, config)
 
 
 def valid_field_channels(indices: tuple[int, ...], total_antennas: int) -> tuple[tuple[int, int], ...]:
@@ -2892,7 +3043,7 @@ def run_experiment(
             "The paper's CST/MIDA 3-D head file is not available in this repository, so this is a reproducible 2-D EVSLA reproduction using a MIDA-like transverse ellipse and the paper's dielectric ranges.",
             "The article's simulation sampled 1001 frequency points; this reproduction keeps 1001 points but uses the requested 2.0-5.5 GHz band.",
             "The symmetry axis is generated from the run configuration; the default is the line connecting antenna 1 and antenna 9.",
-            "Antennas that lie on the selected axis are included through same-side and cross-axis axis-anchored triangular mirror fields when such fields exist.",
+            f"The EVSLA field geometry mode is {config.field_geometry_mode}; quadrilateral mode uses fixed candidates from xiangsidu.m and mirrors them with the selected axis.",
             "The EVSLA display image maps statistical-field squared dissimilarity onto selected anomaly-side regions, distributes it inside each field with channel-path consistency, and applies a compact anomaly focus prior.",
         ],
     }
@@ -3021,6 +3172,7 @@ def run_real_data_experiment(
     antenna_ring_radius_m: float | None = None,
     axis_mode: str = "line",
     axis_antennas: tuple[int, int] = (1, 9),
+    field_geometry_mode: str = "triangular",
     color_map: str = "magma",
     colorbar_low_color: str = "#000000",
     colorbar_mid_color: str = "#8a2fa8",
@@ -3042,7 +3194,10 @@ def run_real_data_experiment(
     if reconstruction_mode not in {"evsla", "point"}:
         raise ValueError("真实数据重建模式必须是 evsla 或 point")
 
-    real_config = real_data_config_overrides()
+    real_config = {
+        **real_data_config_overrides(),
+        "field_geometry_mode": field_geometry_mode,
+    }
     config = ExperimentConfig(
         frequency_points=sample_points,
         antenna_ring_radius_m=antenna_ring_radius_m,
@@ -3315,6 +3470,7 @@ def run_real_data_experiment(
             "Uploaded background files are averaged as the reference when provided; otherwise a homogeneous background reference is generated from the user-selected background relative permittivity.",
             "Directed channels are preserved unless the reciprocal pair error is below the configured threshold.",
             "The real-data reconstruction mode is either EVSLA statistical-field imaging or direct free-space point-scatter backprojection.",
+            f"The EVSLA field geometry mode is {config.field_geometry_mode}; quadrilateral mode uses fixed candidates from xiangsidu.m and mirrors them with the selected axis.",
         ],
     }
     (output_dir / "evsla_summary.json").write_text(

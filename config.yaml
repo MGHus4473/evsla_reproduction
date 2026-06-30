@@ -5,8 +5,11 @@ real_data:
   # 真实数据固定 8 个频点，平滑保持论文中的 5 像素移动平均。
   smoothing_pixels: 5
 
-  # EVSLA 统计场选择。默认固定使用 top 30 个统计场参与成像，避免自适应阈值把有效区域压缩到少量三角场。
+  # EVSLA 统计场选择。field_geometry_mode 可选 triangular 或 quadrilateral。
+  # triangular 使用当前三角/半侧场；quadrilateral 使用 xiangsidu.m 固定四边形候选场。
+  # 默认固定使用 top 30 个统计场参与成像，避免自适应阈值把有效区域压缩到少量场。
   top_fields: 30
+  field_geometry_mode: triangular
   adaptive_top_fields: false
   max_adaptive_top_fields: 30
   field_score_mad_multiplier: 1.5

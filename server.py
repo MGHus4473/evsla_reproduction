@@ -39,6 +39,7 @@ WORKSPACE_ROOT = EVSLA_ROOT.parent
 ANTENNA_FILE = WORKSPACE_ROOT / "antenna_locations_16.xlsx"
 ANTENNA_TABLE_SUFFIXES = {".xlsx", ".xls", ".csv", ".txt"}
 COLOR_MAPS = {"magma", "viridis", "plasma", "inferno", "cividis", "turbo", "gray", "custom"}
+FIELD_GEOMETRY_MODES = {"triangular", "quadrilateral"}
 HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
@@ -165,9 +166,13 @@ def read_config_options(config_payload: dict[str, Any]) -> dict[str, object]:
     color_map = str(config_payload.get("color_map") or "magma")
     if color_map not in COLOR_MAPS:
         raise ValueError(f"色条配色必须是以下之一：{', '.join(sorted(COLOR_MAPS))}")
+    field_geometry_mode = str(config_payload.get("field_geometry_mode") or "triangular")
+    if field_geometry_mode not in FIELD_GEOMETRY_MODES:
+        raise ValueError("统计场几何必须是 triangular 或 quadrilateral")
     return {
         "axis_mode": axis_mode,
         "axis_antennas": (axis_a, axis_b),
+        "field_geometry_mode": field_geometry_mode,
         "color_map": color_map,
         "colorbar_low_color": as_hex_color(config_payload.get("colorbar_low_color"), "色条低值颜色", "#000000"),
         "colorbar_mid_color": as_hex_color(config_payload.get("colorbar_mid_color"), "色条中值颜色", "#8a2fa8"),

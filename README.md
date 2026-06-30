@@ -58,6 +58,7 @@ EVSLA/results/real_runs/<运行编号>/
 - `display_power`：越大越突出峰值，光斑越小。
 - `display_floor_percentile`：大于 0 时裁掉低分位弱响应；设置过高会造成大片黑区。
 - `top_fields`、`max_adaptive_top_fields`：参与真实数据重建的统计场数量；当前默认固定使用 top 30。
+- `field_geometry_mode`：统计场几何模式，`triangular` 使用当前三角/半侧场，`quadrilateral` 使用 `xiangsidu.m` 固定四边形候选场。
 - `field_path_width_m`：统计场内部通道路径权重宽度；越大亮区越宽。
 - `support_prior_weight`：保留统计场均匀支持的比例；越大越接近整块统计场显示。
 - `compact_focus_sigma_m`：紧凑异常量斑宽度；越小越集中。
@@ -80,7 +81,7 @@ EVSLA/results/real_runs/<运行编号>/
 - 采样点数：1001，与论文仿真采样点数量一致。
 - 成像像素：3 mm。
 - 图像平滑：5 像素移动平均。
-- 候选统计场：最多 51 个；当前 16 天线几何会生成半侧四天线场、同侧轴锚定三角场和跨轴轴锚定三角场。
+- 候选统计场：最多 51 个；可选择三角形几何或 `xiangsidu.m` 固定四边形几何。
 - 最终重建统计场：按分数取 top 30。
 - 头颅模型：二维 MIDA 风格椭圆横截面，默认 axis 半轴 10 cm、left-right 半轴 8 cm；可在前端改为不超过天线半径的自定义值或留空取天线半径。
 
