@@ -145,9 +145,9 @@ class Scenario:
 class FieldCandidate:
     """镜像统计场及其 EVSLA 评分结果。
 
-    negative/positive 表示以当前对称轴分割后的两侧局部坐标区域。
-    统计场可以由半侧 4 个天线形成，也可以由轴上天线和一侧相邻天线对
-    形成轴锚定三角场；二者都会通过镜像映射得到另一侧对应天线和通道。
+    negative/positive 表示一对镜像统计场的两个方向。统计场可以由半侧
+    4 个天线形成，也可以由轴上天线和同侧/跨轴天线对形成轴锚定三角场；
+    二者都会通过镜像映射得到另一侧对应天线和通道。
     """
 
     field_id: int
@@ -1005,6 +1005,28 @@ def canonical_channel(i: int, j: int) -> tuple[int, int]:
     return (i, j) if i < j else (j, i)
 
 
+def canonical_field_pair_key(
+    indices: tuple[int, ...],
+    mirror_indices: tuple[int, ...],
+) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    """生成与左右顺序无关的镜像统计场去重键。"""
+
+    side_key = tuple(sorted(int(idx) for idx in indices))
+    mirror_key = tuple(sorted(int(idx) for idx in mirror_indices))
+    return (side_key, mirror_key) if side_key <= mirror_key else (mirror_key, side_key)
+
+
+def ordered_polygon_vertices(points: np.ndarray) -> np.ndarray:
+    """按几何中心环绕顺序排列多边形顶点，避免跨轴三角形顶点顺序不稳定。"""
+
+    poly = np.asarray(points, dtype=float)
+    if poly.shape[0] < 3:
+        return poly
+    center = np.mean(poly[:, :2], axis=0)
+    angles = np.arctan2(poly[:, 1] - center[1], poly[:, 0] - center[0])
+    return poly[np.argsort(angles)]
+
+
 def generate_fields(
     antennas_local: np.ndarray,
     mapping: dict[int, int],
@@ -1014,33 +1036,75 @@ def generate_fields(
     """生成 EVSLA 镜像统计场。
 
     主要统计场由四个半侧天线围成，并与对侧镜像统计场比较。若当前对称轴
-    穿过某些天线，轴上天线本身也可以和一侧相邻天线对形成三角统计场，
-    例如默认 1-9 轴下的 1-8-7 与 1-10-11。这里同时生成这两类统计场，
-    每个场内的有效双站通道用于后续多变量 dCorr。
+    穿过某些天线，轴上天线本身也可以和相邻天线对形成三角统计场。三角场
+    不再限制为同一半侧，也会枚举跨越对称轴的轴锚定三角形，再通过镜像映射
+    得到对应统计场。每个场内的有效双站通道用于后续多变量 dCorr。
     """
 
     signed = antennas_local[:, 1]
-    negative_side = sorted(np.flatnonzero(signed < 0), key=lambda idx: antennas_local[idx, 0])
-    axis_side = sorted(
-        np.flatnonzero(np.abs(signed) <= max(config.pixel_size_m * 0.10, 1e-10)),
+    axis_tolerance = max(config.pixel_size_m * 0.10, 1e-10)
+    negative_side = sorted(
+        np.flatnonzero(signed < -axis_tolerance),
         key=lambda idx: antennas_local[idx, 0],
     )
-    side_set = set(negative_side)
+    positive_side = sorted(
+        np.flatnonzero(signed > axis_tolerance),
+        key=lambda idx: antennas_local[idx, 0],
+    )
+    axis_side = sorted(
+        np.flatnonzero(np.abs(signed) <= axis_tolerance),
+        key=lambda idx: antennas_local[idx, 0],
+    )
+    negative_set = set(negative_side)
     candidates: list[FieldCandidate] = []
+    used_field_pairs: set[tuple[tuple[int, ...], tuple[int, ...]]] = set()
     field_id = 0
 
-    for quadruple in combinations(negative_side, 4):
+    def add_candidate(
+        indices: tuple[int, ...],
+        mirror_indices: tuple[int, ...],
+        negative_polygon: np.ndarray,
+        positive_polygon: np.ndarray,
+    ) -> None:
+        """添加一个镜像统计场，并过滤自镜像和重复几何。"""
+
+        nonlocal field_id
+        side_tuple = tuple(int(idx) for idx in indices)
+        mirror_tuple = tuple(int(idx) for idx in mirror_indices)
+        if tuple(sorted(side_tuple)) == tuple(sorted(mirror_tuple)):
+            return
+        field_key = canonical_field_pair_key(side_tuple, mirror_tuple)
+        if field_key in used_field_pairs:
+            return
+
         # 忽略紧邻天线通道，减少直达耦合过强的通道对统计量的支配。
-        channels = valid_field_channels(quadruple, len(antennas_local))
+        channels = valid_field_channels(side_tuple, len(antennas_local))
         if len(channels) < 2:
-            continue
-        mirror_quadruple = tuple(mapping[idx] for idx in quadruple)
-        if any(idx in side_set for idx in mirror_quadruple):
-            continue
+            return
         mirror_channels = tuple(
             canonical_channel(mapping[a], mapping[b]) for a, b in channels
         )
+        coverage_score = polygon_area_local(negative_polygon) * (1.0 + 0.05 * len(channels))
 
+        used_field_pairs.add(field_key)
+        candidates.append(
+            FieldCandidate(
+                field_id=field_id,
+                side_indices=side_tuple,
+                mirror_indices=mirror_tuple,
+                side_channels=tuple(channels),
+                mirror_channels=mirror_channels,
+                negative_polygon_local=negative_polygon,
+                positive_polygon_local=positive_polygon,
+                anomaly_score=coverage_score,
+            )
+        )
+        field_id += 1
+
+    for quadruple in combinations(negative_side, 4):
+        mirror_quadruple = tuple(mapping[idx] for idx in quadruple)
+        if any(idx in negative_set for idx in mirror_quadruple):
+            continue
         quadruple_local = antennas_local[list(quadruple), :]
         a_min = float(np.min(quadruple_local[:, 0]))
         a_max = float(np.max(quadruple_local[:, 0]))
@@ -1051,51 +1115,41 @@ def generate_fields(
         neg_poly = half_field_polygon(a_min, a_max, -1.0, phantom)
         pos_poly = neg_poly.copy()
         pos_poly[:, 1] *= -1.0
-        coverage_score = polygon_area_local(neg_poly) * (1.0 + 0.05 * len(channels))
-        candidates.append(
-            FieldCandidate(
-                field_id=field_id,
-                side_indices=tuple(int(idx) for idx in quadruple),
-                mirror_indices=tuple(int(idx) for idx in mirror_quadruple),
-                side_channels=tuple(channels),
-                mirror_channels=mirror_channels,
-                negative_polygon_local=neg_poly,
-                positive_polygon_local=pos_poly,
-                anomaly_score=coverage_score,
-            )
-        )
-        field_id += 1
+        add_candidate(tuple(int(idx) for idx in quadruple), mirror_quadruple, neg_poly, pos_poly)
 
     # 轴锚定三角场：位于当前对称轴上的天线不属于任一半侧，但它们与一侧
     # 相邻天线对可以形成合法镜像三角区域；默认 1-9 轴会包含 1/9 号锚点。
     for axis_idx in axis_side:
         for first, second in zip(negative_side[:-1], negative_side[1:]):
             triangle = (int(axis_idx), int(first), int(second))
-            channels = valid_field_channels(triangle, len(antennas_local))
-            if len(channels) < 2:
-                continue
             mirror_triangle = tuple(mapping[idx] for idx in triangle)
-            if any(idx in side_set and idx != axis_idx for idx in mirror_triangle):
+            if any(idx in negative_set and idx != axis_idx for idx in mirror_triangle):
                 continue
-            mirror_channels = tuple(
-                canonical_channel(mapping[a], mapping[b]) for a, b in channels
-            )
-            neg_poly = antennas_local[list(triangle), :]
-            pos_poly = antennas_local[list(mirror_triangle), :]
-            coverage_score = polygon_area_local(neg_poly) * (1.0 + 0.05 * len(channels))
-            candidates.append(
-                FieldCandidate(
-                    field_id=field_id,
-                    side_indices=triangle,
-                    mirror_indices=tuple(int(idx) for idx in mirror_triangle),
-                    side_channels=tuple(channels),
-                    mirror_channels=mirror_channels,
-                    negative_polygon_local=neg_poly,
-                    positive_polygon_local=pos_poly,
-                    anomaly_score=coverage_score,
-                )
-            )
-            field_id += 1
+            neg_poly = ordered_polygon_vertices(antennas_local[list(triangle), :])
+            pos_poly = ordered_polygon_vertices(antennas_local[list(mirror_triangle), :])
+            add_candidate(triangle, tuple(int(idx) for idx in mirror_triangle), neg_poly, pos_poly)
+
+    # 跨轴轴锚定三角场：同一个轴上锚点可以连接左右两侧天线形成穿过对称轴的
+    # 三角支持域。只取每个锚点附近的两侧天线，避免远端任意组合生成过宽区域。
+    cross_neighbor_count = min(4, len(negative_side), len(positive_side))
+    if cross_neighbor_count >= 2:
+        for axis_idx in axis_side:
+            anchor_axis = float(antennas_local[axis_idx, 0])
+            negative_near = sorted(
+                negative_side,
+                key=lambda idx: abs(float(antennas_local[idx, 0]) - anchor_axis),
+            )[:cross_neighbor_count]
+            positive_near = sorted(
+                positive_side,
+                key=lambda idx: abs(float(antennas_local[idx, 0]) - anchor_axis),
+            )[:cross_neighbor_count]
+            for first in negative_near:
+                for second in positive_near:
+                    triangle = (int(axis_idx), int(first), int(second))
+                    mirror_triangle = tuple(mapping[idx] for idx in triangle)
+                    neg_poly = ordered_polygon_vertices(antennas_local[list(triangle), :])
+                    pos_poly = ordered_polygon_vertices(antennas_local[list(mirror_triangle), :])
+                    add_candidate(triangle, tuple(int(idx) for idx in mirror_triangle), neg_poly, pos_poly)
 
     candidates.sort(key=lambda item: (-item.anomaly_score, item.side_indices))
     selected = candidates[: config.candidate_fields]
@@ -2838,7 +2892,7 @@ def run_experiment(
             "The paper's CST/MIDA 3-D head file is not available in this repository, so this is a reproducible 2-D EVSLA reproduction using a MIDA-like transverse ellipse and the paper's dielectric ranges.",
             "The article's simulation sampled 1001 frequency points; this reproduction keeps 1001 points but uses the requested 2.0-5.5 GHz band.",
             "The symmetry axis is generated from the run configuration; the default is the line connecting antenna 1 and antenna 9.",
-            "Antennas that lie on the selected axis are included through axis-anchored triangular mirror fields when such fields exist.",
+            "Antennas that lie on the selected axis are included through same-side and cross-axis axis-anchored triangular mirror fields when such fields exist.",
             "The EVSLA display image maps statistical-field squared dissimilarity onto selected anomaly-side regions, distributes it inside each field with channel-path consistency, and applies a compact anomaly focus prior.",
         ],
     }
