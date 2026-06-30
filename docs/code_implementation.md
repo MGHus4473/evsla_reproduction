@@ -8,6 +8,7 @@
 EVSLA/
 ├── evsla_reproduction.py          # 主仿真、成像和导出脚本
 ├── server.py                      # 交互式前端后端服务
+├── config.yaml                    # 真实数据成像运行时参数
 ├── README.md                      # 快速运行说明
 ├── docs/
 │   ├── reproduction_notes.md      # 实验参数、设置和实现方法
@@ -28,7 +29,7 @@ EVSLA/
 `evsla_reproduction.py` 的主流程位于 `run_experiment()`：
 
 1. 创建 `PhantomConfig` 和 `ExperimentConfig`。
-2. 从 `antenna_locations_16.xlsx` 读取 16 天线坐标。
+2. 从默认 `antenna_locations_16.xlsx` 或前端上传的表格读取 16 天线坐标。
 3. 用 1 号和 9 号天线建立局部坐标系。
 4. 将天线转换到局部坐标，并计算镜像天线映射。
 5. 枚举半侧四天线镜像统计场和轴锚定三角镜像统计场。
@@ -47,16 +48,20 @@ EVSLA/
 
 `PhantomConfig` 保存头颅和介质参数：
 
-- `head_axis_radius_m = 0.100`：局部 axis 方向半轴。
-- `head_half_width_m = 0.080`：局部 left-right 方向半轴。
-- `skin_thickness_m`、`skull_thickness_m`、`csf_thickness_m`：记录组织层参数。
+- `head_axis_radius_m = 0.100`：局部 axis 方向半轴；前端留空时运行阶段自动取最终天线半径。
+- `head_half_width_m = 0.080`：局部 left-right 方向半轴；前端留空时运行阶段自动取最终天线半径。
+- `skin_thickness_ratio`、`skull_thickness_ratio`、`csf_thickness_ratio`：皮肤、颅骨、脑脊液占头颅较短半轴的比例，三者之和必须小于 1。
+- `skin_thickness_m`、`skull_thickness_m`、`csf_thickness_m`：由上述比例和当前头颅较短半轴换算得到的实际层厚。
 - `coupling_relative_permittivity = 45.0`。
 - `coupling_conductivity_s_m = 0.1`。
+- `skin_relative_permittivity = 41.0`。
+- `skull_relative_permittivity = 12.5`。
+- `csf_relative_permittivity = 68.0`。
 - `healthy_brain_relative_permittivity = 45.0`。
 - `blood_relative_permittivity = 60.0`。
 - `ischemic_relative_permittivity = 34.0`。
 
-当前二维前向模型没有显式求解分层组织传播。组织层厚度保留为实验记录，异常成像主要由正常脑组织和出血/缺血介质对比决定。
+当前二维前向模型没有显式求解分层折射和全波散射。皮肤、颅骨、脑脊液和正常脑组织比例会被加权为一个背景有效介电常数，用于合成传播相位；同时这些参数会写入 metadata，并由前端 Canvas 绘制分层头模。异常散射仍由目标尺寸、位置和出血/缺血介电常数对比决定。
 
 ### `ExperimentConfig`
 
@@ -70,10 +75,29 @@ EVSLA/
 - `candidate_fields = 51`。
 - `top_fields = 30`。
 - `display_power = 1.8`。
+- `display_floor_percentile = 0.0`：显示图低值地板；真实数据默认不裁剪低分位区域。
+- `backprojection_power = 2.6`：EVSLA 统计场模式的反投影幂次。
+- `support_prior_weight = 0.08`：统计场支持域对反投影图的权重。
+- `point_backprojection_power = 6.0`：点目标反投影模式的幂次。
 - `random_seed = 20260630`。
-- `axis_antennas = (1, 9)`。
+- `axis_mode = "line"`：默认使用两个天线的连线；`"center"` 表示阵列中心到两个天线中点的轴。
+- `axis_antennas = (1, 9)`：默认对称轴参考天线。
+- `antenna_ring_radius_m`：可选天线圈半径；为空时使用 Excel 原始坐标，设置后在局部坐标中等比例缩放天线阵列。
+- `color_map` 和 `colorbar_*_color`：控制 PNG 输出的 color bar。`color_map="custom"` 时使用低值、中值、高值三色生成线性色图。
 
-如果要调整频段、网格、平滑或 top 统计场数量，应优先改这个类，而不是在算法函数中硬编码。
+仿真默认值由这个类给出。真实数据成像会先读取 `config.yaml` 的 `real_data` 段覆盖其中一部分参数，因此调整真实数据显示和剪枝强度时优先改 `config.yaml`，不要在算法函数中硬编码。
+
+### `config.yaml`
+
+`config.yaml` 是真实数据成像的运行时调参入口。当前可调参数包括：
+
+- `smoothing_pixels`：显示前移动平均平滑窗口。
+- `top_fields`、`adaptive_top_fields`、`max_adaptive_top_fields`、`field_score_mad_multiplier`：EVSLA 统计场选择。
+- `channel_score_mad_multiplier`：通道残差 MAD 筛选；`0` 表示不筛选弱残差通道。
+- `display_power`、`display_floor_percentile`：显示图增强和低值地板。
+- `backprojection_power`、`support_prior_weight`、`point_backprojection_power`：反投影与统计场支持域权重。
+
+当前默认真实数据策略是连续响应显示，不再按连通域删除区域。`display_floor_percentile` 设置过高会造成大面积黑区，应谨慎使用。
 
 ### `Scenario`
 
@@ -83,7 +107,7 @@ EVSLA/
 - `label`：图和前端显示名称。
 - `target_kind`：`hemorrhage` 或 `ischemic`。
 - `diameter_m`：异常圆直径。
-- `local_center_m`：在 1-9 轴局部坐标中的目标中心。
+- `local_center_m`：在当前对称轴局部坐标中的目标中心，默认等价于 1-9 轴局部坐标。
 - `contrast_scale`：异常散射强度缩放。
 - `description`：场景说明。
 
@@ -111,13 +135,13 @@ EVSLA/
 
 ## 坐标系统实现
 
-### `load_antennas(path)`
+### `load_antennas_table(path, file_name, file_bytes)`
 
-读取 Excel 坐标表，并检查形状必须为 16 x 3。坐标单位按米处理。
+读取默认 Excel 坐标表或前端上传的 `.xlsx/.xls/.csv/.txt` 表格。坐标单位按米处理。表格可以是 16 x 3 的纯坐标，也可以多一列 1-16 天线编号；程序会忽略空行空列，并最终检查坐标必须能规整为 16 x 3。
 
 ### `symmetry_axis_from_antennas(antennas, config)`
 
-由 `axis_antennas = (1, 9)` 得到：
+该函数根据 `axis_mode` 和 `axis_antennas` 得到局部坐标轴。默认 `line + (1, 9)` 时：
 
 - `point_a = antennas[0]`。
 - `point_b = antennas[8]`。
@@ -125,7 +149,7 @@ EVSLA/
 - `u = normalize(point_b - point_a)`。
 - `n = [-u_y, u_x, 0]`。
 
-代码会把 z 方向置零，确保局部坐标位于横截面平面内。
+若 `axis_mode = "center"`，`origin` 改为 16 个天线的几何中心，`u` 指向两个指定天线的中点。代码会把 z 方向置零，确保局部坐标位于横截面平面内。若两点中点正好等于阵列中心，`center` 模式无法确定方向，后端会要求更换天线组合或改用 `line` 模式。
 
 ### `to_local()` 与 `to_world()`
 
@@ -135,6 +159,10 @@ EVSLA/
 axis = (point - origin) dot u
 side = (point - origin) dot n
 ```
+
+### `scale_antenna_ring()`
+
+天线圈半径定义为局部坐标中 16 个天线点到原点的最大距离。当前默认 Excel 坐标的半径为约 12.5 cm。前端提交 `antenna_ring_radius_cm` 后，后端会在局部坐标中把所有天线点按同一比例缩放，再转换回世界坐标写入 metadata。若天线半径留空，则使用表格中的原始半径。该缩放只影响本次仿真或真实数据成像，不修改 `antenna_locations_16.xlsx` 或上传文件。
 
 `to_world()` 做相反变换：
 
@@ -149,7 +177,7 @@ world = origin + axis * u + side * n
 镜像映射不是简单的编号公式，而是几何计算：
 
 1. 把天线转换到局部坐标。
-2. 将 `side` 分量取负，得到关于 1-9 轴反射后的点。
+2. 将 `side` 分量取负，得到关于当前对称轴反射后的点。
 3. 转回世界坐标。
 4. 在真实 16 个天线中找最近点作为镜像天线。
 
@@ -184,16 +212,16 @@ world = origin + axis * u + side * n
 
 ### 轴锚定三角统计场
 
-1 号和 9 号天线落在真实对称轴上，既不属于 `left-right < 0`，也不属于 `left-right > 0`。旧实现只枚举半侧四天线组合，因此会漏掉以轴上天线为顶点的对称三角区域。
+当某些天线落在当前对称轴上时，它们既不属于 `left-right < 0`，也不属于 `left-right > 0`。旧实现只枚举半侧四天线组合，因此会漏掉以轴上天线为顶点的对称三角区域。
 
-当前实现会把 1、9 号天线作为轴上锚点，与半侧相邻天线对构成三角场，再通过镜像映射得到对侧三角场。例如：
+当前实现会把轴上天线作为锚点，与半侧相邻天线对构成三角场，再通过镜像映射得到对侧三角场。默认 1-9 轴下的示例为：
 
 ```text
 负侧三角场：1-8-7
 正侧镜像场：1-10-11
 ```
 
-这两块区域关于 1-9 轴对称，因此现在会参与 dCorr 排序和后续重建。相邻边通道仍按统一规则过滤，通常保留轴上天线到两个半侧天线的长通道。
+这两块区域关于默认 1-9 轴对称，因此会参与 dCorr 排序和后续重建。相邻边通道仍按统一规则过滤，通常保留轴上天线到两个半侧天线的长通道。
 
 ## 前向仿真实现
 
@@ -349,9 +377,11 @@ display_image = normalize(smoothed)^display_power
 - 归一化成像热力图。
 - 椭圆头颅边界。
 - 16 个天线点和编号。
-- 1-9 对称轴虚线。
+- 当前对称轴虚线。
 - 真实异常目标绿色圆。
 - top 5 统计场多边形。
+
+热力图色图由 `ExperimentConfig.color_map` 控制。预设值直接调用 Matplotlib 色图；`custom` 会读取前端的低值、中值、高值三种颜色并生成线性 color bar。
 
 ### `np.savez_compressed()`
 
@@ -385,21 +415,50 @@ http://127.0.0.1:8010/frontend/index.html
 - `GET /`：跳转到 `/frontend/index.html`。
 - `GET /api/health`：返回健康检查 JSON。
 - `POST /api/run`：接收前端参数，运行一次自定义仿真，返回新的 metadata。
+- `POST /api/estimate-axis`：读取真实 `.txt/.mat` 和可选背景数据，返回推荐对称轴和候选轴列表，不生成成像 PNG。
+- `POST /api/run-real`：接收前端上传的 `.txt` 或 `.mat` 真实测量数据，使用真实测量 S 参数成像，返回新的 metadata。
 - 其他路径：按静态文件服务，从 EVSLA 目录读取 `frontend/`、`results/` 等文件。
 
 `POST /api/run` 的参数分为三组：
 
 - `scenario`：异常类型、直径、局部中心坐标和对比强度。
-- `phantom`：头颅半轴、正常脑组织/出血/缺血相对介电常数。
-- `config`：频率最小值、最大值和采样点数量。
+- `phantom`：头颅半轴、分层比例、耦合/皮肤/颅骨/脑脊液/正常脑/出血/缺血相对介电常数。头颅半轴可为空，空值在后端按最终天线半径补齐；若填写则不能超过最终天线半径。
+- `config`：频率最小值、最大值、采样点数量、可选天线圈半径、对称轴模式/天线编号和 PNG 色条配色。
 
-后端会进行范围校验，避免目标中心超出头颅椭圆边界，也避免采样点过大导致 dCorr 计算过慢。每次运行输出到：
+后端会进行几何和数值校验：头颅半轴不能超过最终天线半径，皮肤/颅骨/脑脊液比例之和必须小于 1，目标中心不能超出解析后的头颅椭圆边界，采样点不能过大以控制 dCorr 计算量。每次运行输出到：
 
 ```text
 EVSLA/results/runs/<运行编号>/
 ```
 
 该目录包含本次运行的 PNG、NPZ 和 `evsla_summary.json`。`results/runs/` 已加入 `.gitignore`，用于存放临时演示输出。
+
+真实数据模式支持 `.txt` 和 `.mat` 两类输入。`.txt` 文件按如下列解释：
+
+- 第 1 列：频率，单位 Hz。
+- 第 2 列：接收天线编号。
+- 第 3 列：发射天线编号。
+- 第 4 列：接收信号实部。
+- 第 5 列：接收信号虚部。
+- 第 6 列：线性度。
+- 第 7 列：分贝值。
+- 第 8 列：相位。
+
+真实数据接口固定取 8 个频点。若文件中正好有 8 个频点，则全部使用；若多于 8 个，会均匀选取 8 个。`.txt` 解析方式与同名 `.mat` 文件中的 `b_full` 保持一致：每个频点、每个发射天线有 16 行，跳过第 `tx` 个自发自收占位行，剩余 15 行按 `(tx, rx)` 保留为有向通道。当前重建只使用前 5 列，第 6-8 列作为仪器导出诊断量保留在列定义中，不参与成像计算。
+
+`.mat` 解析优先读取 `b_full` 或 `b_data` 复数矩阵；若没有这两个变量，则读取 `r` 与 `i` 两个变量并组合为复数矩阵。矩阵期望形状为 `240 x 8`，即 16 个发射天线乘以 15 个非自身接收通道。若矩阵转置为 `8 x 240`，程序会自动转置。若 `.mat` 没有频率变量，程序默认其 8 个频点对应 2.0-5.5 GHz 等间隔采样。真实数据输出到：
+
+```text
+EVSLA/results/real_runs/<运行编号>/
+```
+
+真实数据可以同时上传多个背景 `.txt/.mat` 文件。后端会用同一解析规则读取背景文件，并逐通道、逐频点求平均作为参考谱；未上传背景时才使用“背景 εr”生成均匀脑背景参考谱。背景 εr 只要求为大于 0 的有限数字，因此真空背景可填 1。随后程序计算每个天线对的正反向相对 RMS 互易性误差，只有误差低于 `reciprocity_threshold` 时才把 `(tx, rx)` 和 `(rx, tx)` 合并，否则保留两个方向分别参与 dCorr 和反投影。参考谱最后会按每个成像通道用复数比例校准到测量谱尺度。真实数据模式的成像半径自动取天线局部坐标最大半径，即与天线半径相同。
+
+真实数据重建支持两种模式。`evsla` 模式调用 `score_fields()` 和 `reconstruct_image()`，保留镜像统计场排序、统计场支持域和残差匹配反投影。`point` 模式调用 `reconstruct_point_scatter_image()`，关闭统计场支持域和线段灵敏度，只用背景差分残差与 `tx -> 候选点 -> rx` 双程自由空间相位做匹配；该模式用于自由空间单点合成数据，例如 `EVSLA/仿真数据/parameter_sweep_2.txt` 与 `parameter_sweep_empty.txt`。
+
+真实数据模式不安放仿真出血/缺血目标，也不会使用前端“异常目标（仿真）”中的位置和直径参数。输出指标中的定位误差和 size_factor 为 `null`，前端显示为 `--`；图中显示成像结果和天线几何。若使用 `evsla` 模式，还会叠加 EVSLA top 统计场。
+
+真实数据成像前可以先调用 `/api/estimate-axis`。后端枚举 `line` 和 `center` 两类候选轴，用 Hungarian assignment 得到一一镜像天线映射；随后在该轴下生成 EVSLA 理论镜像统计场，并比较每对理论对称区域中的有向通道集合。若上传了背景数据，所有统计场都按非异常区域评分；没有背景时，只保留差异较小的一部分统计场作为非异常区域，避免异常区域本身影响轴估计。综合分数由区域对称评分、几何一致性和统计场覆盖度组成，分数越高越可能是真实对称轴。前端会把推荐候选写回 `axis_mode`、`axis_antenna_a` 和 `axis_antenna_b`，再由 `/api/run-real` 使用这些参数重新生成局部坐标、统计场和成像图。
 
 ## 前端实现
 
@@ -423,8 +482,10 @@ window.EVSLA_RESULTS = { ... };
 - 切换场景结果图。
 - 显示定位误差、面积因子和峰值。
 - 显示 top 统计场通道。
-- 用 canvas 绘制天线、头颅椭圆、真实目标、对称轴、top 统计场多边形和 top 通道。
+- 用 canvas 绘制天线、分层头模、真实目标、对称轴、top 统计场多边形和 top 通道。
 - 通过 `/api/run` 提交自定义仿真参数，并用返回的 metadata 刷新结果区。
+- 通过 `/api/estimate-axis` 上传真实数据和背景数据，显示候选轴区域对称评分、理论统计场预览和几何预览，并将推荐轴写入表单。
+- 通过 `/api/run-real` 上传真实 `.txt/.mat` 数据、多个背景 `.txt/.mat` 和互易性阈值，并用返回的 metadata 刷新真实数据成像结果。
 
 Canvas 使用 `antenna_coordinates_local_m`，因此它与 Python 成像图使用相同局部坐标。
 
@@ -443,17 +504,30 @@ frequency_max_hz: float = 5.5e9
 
 ### 修改对称轴
 
-修改：
+默认配置为：
 
 ```python
+axis_mode: str = "line"
 axis_antennas: tuple[int, int] = (1, 9)
 ```
 
-如果未来天线编号规则变化，先确认 Excel 坐标和前端编号仍为 1-based。
+前端可直接修改这两个字段。`line` 模式使用两个天线的连线；`center` 模式使用阵列中心到两个天线中点的轴。若未来天线编号规则变化，先确认 Excel 坐标和前端编号仍为 1-based。
+
+### 修改 PNG 色条
+
+前端可以选择预设色图，也可以选择 `custom` 后提交：
+
+```python
+colorbar_low_color: str = "#000000"
+colorbar_mid_color: str = "#8a2fa8"
+colorbar_high_color: str = "#fff2a8"
+```
+
+后端要求颜色为 `#RRGGBB` 格式。该设置只影响 PNG 和前端展示，不改变重建数值。
 
 ### 修改异常目标
 
-在 `default_scenarios()` 中增加或修改 `Scenario`。目标中心必须使用 1-9 轴局部坐标，单位为米。
+在 `default_scenarios()` 中增加或修改 `Scenario`。目标中心必须使用当前对称轴局部坐标，单位为米。
 
 ### 修改亮区大小
 

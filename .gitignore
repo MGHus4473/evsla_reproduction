@@ -10,6 +10,9 @@ yarn-debug.log*
 yarn-error.log*
 
 results/runs/
+results/real_runs/
+results/*probe*/
+results/normal_loo*/
 
 .DS_Store
 Thumbs.db

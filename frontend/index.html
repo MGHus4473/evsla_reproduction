@@ -23,7 +23,7 @@
       <section class="control-desk" aria-label="simulation controls">
         <form id="runForm" class="control-form">
           <div class="control-group">
-            <div class="group-title">异常目标</div>
+            <div class="group-title">异常目标（仿真）</div>
             <label>
               <span>类型</span>
               <select id="targetKind" name="targetKind">
@@ -52,29 +52,109 @@
           <div class="control-group">
             <div class="group-title">头颅参数</div>
             <label>
-              <span>axis 半轴 cm</span>
-              <input id="headAxis" name="headAxis" type="number" min="6" max="14" step="0.1" value="10" />
+              <span>axis 半轴 cm / 空=天线</span>
+              <input id="headAxis" name="headAxis" type="number" step="0.1" value="10" />
             </label>
             <label>
-              <span>left-right 半轴 cm</span>
-              <input id="headWidth" name="headWidth" type="number" min="5" max="12" step="0.1" value="8" />
+              <span>left-right 半轴 cm / 空=天线</span>
+              <input id="headWidth" name="headWidth" type="number" step="0.1" value="8" />
+            </label>
+            <label>
+              <span>耦合 εr</span>
+              <input id="couplingEps" name="couplingEps" type="number" step="0.5" value="45" />
+            </label>
+            <label>
+              <span>皮肤比例</span>
+              <input id="skinRatio" name="skinRatio" type="number" min="0" max="0.95" step="0.01" value="0.04" />
+            </label>
+            <label>
+              <span>皮肤 εr</span>
+              <input id="skinEps" name="skinEps" type="number" step="0.5" value="41" />
+            </label>
+            <label>
+              <span>颅骨比例</span>
+              <input id="skullRatio" name="skullRatio" type="number" min="0" max="0.95" step="0.01" value="0.07" />
+            </label>
+            <label>
+              <span>颅骨 εr</span>
+              <input id="skullEps" name="skullEps" type="number" step="0.5" value="12.5" />
+            </label>
+            <label>
+              <span>脑脊液比例</span>
+              <input id="csfRatio" name="csfRatio" type="number" min="0" max="0.95" step="0.01" value="0.03" />
+            </label>
+            <label>
+              <span>脑脊液 εr</span>
+              <input id="csfEps" name="csfEps" type="number" step="0.5" value="68" />
             </label>
             <label>
               <span>正常脑 εr</span>
-              <input id="healthyEps" name="healthyEps" type="number" min="20" max="80" step="0.5" value="45" />
+              <input id="healthyEps" name="healthyEps" type="number" step="0.5" value="45" />
             </label>
             <label>
               <span>出血 εr</span>
-              <input id="bloodEps" name="bloodEps" type="number" min="30" max="95" step="0.5" value="60" />
+              <input id="bloodEps" name="bloodEps" type="number" step="0.5" value="60" />
             </label>
             <label>
               <span>缺血 εr</span>
-              <input id="ischemicEps" name="ischemicEps" type="number" min="15" max="65" step="0.5" value="34" />
+              <input id="ischemicEps" name="ischemicEps" type="number" step="0.5" value="34" />
             </label>
           </div>
 
-          <div class="control-group compact-controls">
-            <div class="group-title">采样</div>
+          <div class="control-group compact-controls geometry-controls">
+            <div class="group-title">几何、显示与对称轴</div>
+            <label class="real-param">
+              <span>天线半径 cm / 空=表内</span>
+              <input id="antennaRadius" name="antennaRadius" type="number" min="0.1" step="0.1" value="12.5" />
+            </label>
+            <label class="file-control real-param">
+              <span>天线坐标表</span>
+              <input id="antennaFile" name="antennaFile" type="file" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,text/plain" />
+            </label>
+            <label class="real-param">
+              <span>色条配色</span>
+              <select id="colorMap" name="colorMap">
+                <option value="magma">magma</option>
+                <option value="viridis">viridis</option>
+                <option value="plasma">plasma</option>
+                <option value="inferno">inferno</option>
+                <option value="cividis">cividis</option>
+                <option value="turbo">turbo</option>
+                <option value="gray">gray</option>
+                <option value="custom">自定义三色</option>
+              </select>
+            </label>
+            <label class="real-param">
+              <span>低值颜色</span>
+              <input id="colorLow" name="colorLow" type="color" value="#000000" />
+            </label>
+            <label class="real-param">
+              <span>中值颜色</span>
+              <input id="colorMid" name="colorMid" type="color" value="#8a2fa8" />
+            </label>
+            <label class="real-param">
+              <span>高值颜色</span>
+              <input id="colorHigh" name="colorHigh" type="color" value="#fff2a8" />
+            </label>
+            <label class="real-param">
+              <span>对称轴模式</span>
+              <select id="axisMode" name="axisMode">
+                <option value="line">两天线连线</option>
+                <option value="center">两天线中点轴</option>
+              </select>
+            </label>
+            <label class="real-param">
+              <span>天线 A</span>
+              <input id="axisAntennaA" name="axisAntennaA" type="number" min="1" max="16" step="1" value="1" />
+            </label>
+            <label class="real-param">
+              <span>天线 B</span>
+              <input id="axisAntennaB" name="axisAntennaB" type="number" min="1" max="16" step="1" value="9" />
+            </label>
+          </div>
+
+          <div class="control-group compact-controls sampling-controls">
+            <div class="group-title">仿真采样</div>
             <label>
               <span>最小 GHz</span>
               <input id="freqMin" name="freqMin" type="number" min="0.5" max="10" step="0.1" value="2.0" />
@@ -87,8 +167,37 @@
               <span>采样点</span>
               <input id="freqPoints" name="freqPoints" type="number" min="8" max="1501" step="1" value="1001" />
             </label>
+          </div>
+
+          <div class="control-group compact-controls real-controls">
+            <div class="group-title">真实数据成像</div>
+            <label class="real-param">
+              <span>背景 εr</span>
+              <input id="realBackgroundEps" name="realBackgroundEps" type="number" min="0.01" step="0.1" value="45" />
+            </label>
+            <label class="real-param">
+              <span>真实重建模式</span>
+              <select id="realReconstructionMode" name="realReconstructionMode">
+                <option value="point" selected>点目标反投影</option>
+                <option value="evsla">EVSLA 统计场</option>
+              </select>
+            </label>
+            <label class="file-control real-param">
+              <span>真实数据 .txt/.mat</span>
+              <input id="realDataFile" name="realDataFile" type="file" accept=".txt,.mat,text/plain,application/octet-stream" />
+            </label>
+            <label class="file-control real-param">
+              <span>背景数据 .txt/.mat</span>
+              <input id="realBackgroundFiles" name="realBackgroundFiles" type="file" accept=".txt,.mat,text/plain,application/octet-stream" multiple />
+            </label>
+            <label class="real-param">
+              <span>互易阈值</span>
+              <input id="realReciprocityThreshold" name="realReciprocityThreshold" type="number" min="0" max="2" step="0.01" value="0.15" />
+            </label>
             <div class="run-actions">
               <button id="runButton" type="submit">运行仿真</button>
+              <button id="estimateAxisButton" type="button">寻找对称轴</button>
+              <button id="runRealButton" type="button">真实数据成像</button>
               <button id="resetButton" type="button">恢复默认</button>
             </div>
             <div class="run-message">
@@ -97,6 +206,20 @@
             </div>
           </div>
         </form>
+      </section>
+
+      <section id="axisEstimatePanel" class="axis-estimate-panel is-hidden" aria-live="polite">
+        <div class="axis-estimate-header">
+          <div>
+            <p class="eyebrow">Axis estimation</p>
+            <h3 id="axisEstimateSummary">尚未估计真实数据对称轴</h3>
+          </div>
+          <span id="axisEstimateSource">--</span>
+        </div>
+        <div class="axis-estimate-body">
+          <canvas id="axisEstimateCanvas" width="620" height="320"></canvas>
+          <div id="axisCandidateList" class="axis-candidate-list"></div>
+        </div>
       </section>
 
       <section class="workspace">
@@ -135,6 +258,7 @@
           <div class="panel">
             <h3>几何</h3>
             <canvas id="geometryCanvas" width="420" height="340"></canvas>
+            <div id="tissueLegend" class="tissue-legend"></div>
           </div>
           <div class="panel">
             <h3>流程</h3>
@@ -151,6 +275,10 @@
         <div>
           <span>天线</span>
           <strong id="paramAntennas">16</strong>
+        </div>
+        <div>
+          <span>天线半径</span>
+          <strong id="paramAntennaRadius">--</strong>
         </div>
         <div>
           <span>对称轴</span>

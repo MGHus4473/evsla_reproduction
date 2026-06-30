@@ -1,0 +1,24 @@
+real_data:
+  # 真实数据成像默认使用连续响应图，不按连通域删除区域。
+  # 这些参数会被写入 results/.../evsla_summary.json 的 runtime_config 字段。
+
+  # 真实数据固定 8 个频点，平滑保持论文中的 5 像素移动平均。
+  smoothing_pixels: 5
+
+  # EVSLA 统计场选择。增加参与场数量可以减少局部过度抑制。
+  top_fields: 16
+  adaptive_top_fields: true
+  max_adaptive_top_fields: 16
+  field_score_mad_multiplier: 1.5
+
+  # 0 表示不按 MAD 剪掉弱残差通道；真实出血数据默认保留全部有效通道。
+  channel_score_mad_multiplier: 0.0
+
+  # 显示图参数。display_floor_percentile=0 表示不裁掉低分位区域。
+  display_power: 1.2
+  display_floor_percentile: 0.0
+
+  # 反投影参数。幂次越大，光斑越小；support_prior_weight 越大，统计场支持域影响越强。
+  backprojection_power: 2.0
+  support_prior_weight: 0.12
+  point_backprojection_power: 4.0
