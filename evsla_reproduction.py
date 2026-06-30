@@ -2779,10 +2779,6 @@ def run_experiment(
             "paper_polygon_type": "4-sided statistical fields",
         },
         "config": asdict(config),
-        "runtime_config": {
-            "path": str(CONFIG_PATH.resolve()),
-            "real_data": real_config,
-        },
         "phantom": asdict(phantom),
         "antenna_file": antenna_file_name or str(antenna_path.resolve()),
         "antenna_file_uploaded": antenna_file_bytes is not None,
@@ -3184,6 +3180,10 @@ def run_real_data_experiment(
             "paper_smoothing_pixels": 5,
         },
         "config": asdict(config),
+        "runtime_config": {
+            "path": str(CONFIG_PATH.resolve()),
+            "real_data": real_config,
+        },
         "phantom": asdict(phantom),
         "real_data": {
             "file_name": file_name,
