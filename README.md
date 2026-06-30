@@ -1,6 +1,6 @@
 # EVSLA 16 天线脑异常定位复现实验
 
-本目录实现 Brankovic 等人在 2020 年论文 *Unsupervised Algorithm for Brain Anomalies Localization in Electromagnetic Imaging* 中 EVSLA 成像流程的二维可复现实验版本。当前版本按用户要求使用 16 个天线，天线坐标默认来自仓库根目录的 `antenna_locations_16.xlsx`，也可由前端上传坐标表覆盖；默认对称轴为 1 号天线到 9 号天线连线，前端可切换为其他天线组合定义的对称轴。
+本目录实现 Brankovic 等人在 2020 年论文 *Unsupervised Algorithm for Brain Anomalies Localization in Electromagnetic Imaging* 中 EVSLA 成像流程的二维可复现实验版本。当前版本使用 16 个天线，天线坐标默认来自仓库根目录的 `antenna_locations_16.xlsx`，也可由前端上传坐标表覆盖；默认对称轴为 1 号天线到 9 号天线连线，前端可切换为其他天线组合定义的对称轴。
 
 ## 快速运行
 
