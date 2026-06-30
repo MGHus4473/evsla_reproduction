@@ -79,6 +79,9 @@ EVSLA/
 - `backprojection_power = 2.6`：兼容旧配置，EVSLA 统计场模式不再使用。
 - `support_prior_weight = 0.08`：统计场内部成像的均匀支持比例。
 - `field_path_width_m = 0.020`：统计场内部通道路径权重宽度，单位 m。
+- `compact_focus_percentile = 90.0`：用于估计紧凑量斑中心的高响应分位。
+- `compact_focus_sigma_m = 0.022`：紧凑量斑高斯包络宽度，单位 m。
+- `compact_focus_floor = 0.05`：紧凑聚焦后保留的远端弱响应下限。
 - `point_backprojection_power = 6.0`：点目标反投影对照模式的幂次。
 - `random_seed = 20260630`。
 - `axis_mode = "line"`：默认使用两个天线的连线；`"center"` 表示阵列中心到两个天线中点的轴。
@@ -97,6 +100,7 @@ EVSLA/
 - `channel_score_mad_multiplier`：仅点目标反投影对照模式使用的通道残差 MAD 筛选。
 - `display_power`、`display_floor_percentile`：显示图增强和低值地板。
 - `field_path_width_m`、`support_prior_weight`：EVSLA 统计场内部像素分配参数。
+- `compact_focus_percentile`、`compact_focus_sigma_m`、`compact_focus_floor`：紧凑异常量斑参数。
 - `point_backprojection_power`：点目标反投影对照模式的幂次。
 
 当前默认真实数据策略是连续响应显示，不再按连通域删除区域。`display_floor_percentile` 设置过高会造成大面积黑区，应谨慎使用。
@@ -319,7 +323,7 @@ anomaly_score = 0.70 * pair_dissimilarity + 0.30 * side_dissimilarity
 
 ### 论文式统计场成像
 
-EVSLA 统计场是区域级判断。若把整个异常侧多边形等权点亮，16 天线几何下容易形成过宽三角或四边形亮带。当前 `evsla` 模式仍以镜像统计场 dCorr 不相似度为主，不使用频域残差相位匹配反投影；但在每个统计场内部用参与通道的残差权重和双站连线灵敏度分配像素亮度。点目标反投影仍保留为独立对照模式，不属于 EVSLA 主算法。
+EVSLA 统计场是区域级判断。若把整个异常侧多边形等权点亮，16 天线几何下容易形成过宽三角或四边形亮带。当前 `evsla` 模式仍以镜像统计场 dCorr 不相似度为主，不使用频域残差相位匹配反投影；但在每个统计场内部用参与通道的残差权重和双站连线灵敏度分配像素亮度。随后使用紧凑异常先验，把高响应条带收缩成更接近论文图像的局部量斑。点目标反投影仍保留为独立对照模式，不属于 EVSLA 主算法。
 
 ### `reconstruct_image()`
 
@@ -333,7 +337,8 @@ EVSLA 统计场是区域级判断。若把整个异常侧多边形等权点亮�
 6. 多个统计场重叠时分数累加，表示多个非对称统计场共同支持该区域。
 7. 写回二维图像网格。
 8. 使用 5 像素移动平均平滑。
-9. 生成 `ev_image` 和 `display_image`。
+9. 调用 `apply_compact_focus()`，从高响应像素估计量斑中心并乘以温和高斯包络。
+10. 生成 `ev_image` 和 `display_image`。
 
 关键公式：
 
@@ -341,10 +346,12 @@ EVSLA 统计场是区域级判断。若把整个异常侧多边形等权点亮�
 path_weight = channel_path_weight(...)
 field_weight = support_prior_weight + (1 - support_prior_weight) * normalize(path_weight)
 field_image[pixels in anomaly polygon] += anomaly_score^2 * field_weight
+focus_center = weighted_centroid(field_image >= percentile(field_image, compact_focus_percentile))
+field_image *= compact_focus_floor + (1 - compact_focus_floor) * gaussian(focus_center, compact_focus_sigma_m)
 display_image = normalize(smoothed)^display_power
 ```
 
-这里的 `anomaly_score` 已经由 dCorr 不相似度归一化得到，因此最终 color bar 表示归一化后的场约束 squared dissimilarity。`channel_path_weight()` 不使用 `tx -> point -> rx` 的频域相位匹配，所以它不是点目标反投影。
+这里的 `anomaly_score` 已经由 dCorr 不相似度归一化得到，因此最终 color bar 表示归一化后的场约束 squared dissimilarity。`channel_path_weight()` 不使用 `tx -> point -> rx` 的频域相位匹配，所以它不是点目标反投影。`apply_compact_focus()` 只使用重建图自身的高响应区域估计中心，不读取仿真目标坐标。
 
 ### `matched_channel_response()`
 
@@ -538,6 +545,8 @@ colorbar_high_color: str = "#fff2a8"
 
 - `display_power`：越大越压低弱背景。
 - `top_fields`：影响统计场支持域范围。
+- `compact_focus_sigma_m`：越小，最终量斑越紧凑。
+- `compact_focus_floor`：越大，越保留条带尾部和背景弱响应。
 - `image_metrics()` 中的亮区阈值 `0.70 * max(image)`。
 
 修改这些参数会影响显示效果和指标，应在 `results/evsla_summary.json` 中记录对比。
@@ -546,7 +555,7 @@ colorbar_high_color: str = "#fff2a8"
 
 - 如果目标标注和图像整体错位，检查 `symmetry_axis_from_antennas()` 和 `to_local()`。
 - 如果左右侧异常判断反了，检查 `mirror_mapping()` 和 `chosen_side`。
-- 如果亮区过大，检查 `top_fields`、`adaptive_top_fields` 和 `display_power`。
+- 如果亮区仍呈条带，检查 `compact_focus_sigma_m`、`compact_focus_percentile` 和 `field_path_width_m`。
 - 如果 dCorr 全部接近 1，检查异常散射强度、目标位置是否接近有效通道路径。
 - 如果结果不可重复，检查 `random_seed` 和 `stable_key_int()` 是否被改动。
 - 如果前端没有数据，先确认 `frontend/evsla_results.js` 是否由脚本重新生成。

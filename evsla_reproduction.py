@@ -108,6 +108,9 @@ class ExperimentConfig:
     backprojection_power: float = 2.60
     support_prior_weight: float = 0.08
     field_path_width_m: float = 0.020
+    compact_focus_percentile: float = 90.0
+    compact_focus_sigma_m: float = 0.022
+    compact_focus_floor: float = 0.05
     point_backprojection_power: float = 6.0
     random_seed: int = 20260630
 
@@ -236,6 +239,9 @@ REAL_DATA_CONFIG_DEFAULTS: dict[str, object] = {
     "backprojection_power": 2.0,
     "support_prior_weight": 0.12,
     "field_path_width_m": 0.020,
+    "compact_focus_percentile": 90.0,
+    "compact_focus_sigma_m": 0.022,
+    "compact_focus_floor": 0.05,
     "point_backprojection_power": 4.0,
 }
 REAL_DATA_CONFIG_KEYS = set(REAL_DATA_CONFIG_DEFAULTS)
@@ -2171,6 +2177,50 @@ def display_response_image(image: np.ndarray, head_mask: np.ndarray, config: Exp
     return display
 
 
+def apply_compact_focus(
+    image: np.ndarray,
+    axis_values: np.ndarray,
+    side_values: np.ndarray,
+    head_mask: np.ndarray,
+    config: ExperimentConfig,
+) -> np.ndarray:
+    """用紧凑异常先验把条带响应压缩成局部量斑。
+
+    EVSLA 统计场和通道路径会先给出异常侧的证据分布；该分布常沿双站通道
+    形成条带。论文仿真目标是局部出血/缺血区域，因此这里从高响应像素自动估计
+    一个鲁棒中心，再用温和高斯包络压低远离该中心的条带尾部。包络下限保证
+    其它有效区域仍保留弱响应，不会被剪成无效像素。
+    """
+
+    sigma = float(config.compact_focus_sigma_m)
+    if sigma <= 0:
+        return image
+
+    valid = np.isfinite(image) & head_mask & (image > 0)
+    if not np.any(valid):
+        return image
+
+    percentile = float(np.clip(config.compact_focus_percentile, 0.0, 99.5))
+    floor = float(np.clip(config.compact_focus_floor, 0.0, 1.0))
+    threshold = float(np.nanpercentile(image[valid], percentile))
+    focus_mask = valid & (image >= threshold)
+    if np.count_nonzero(focus_mask) < 3:
+        return image
+
+    aa, bb = np.meshgrid(axis_values, side_values, indexing="xy")
+    weights = np.where(focus_mask, image, 0.0)
+    total_weight = float(np.sum(weights))
+    if total_weight <= 0:
+        return image
+
+    center_a = float(np.sum(weights * aa) / total_weight)
+    center_b = float(np.sum(weights * bb) / total_weight)
+    envelope = np.exp(-(((aa - center_a) ** 2 + (bb - center_b) ** 2) / (2.0 * sigma**2)))
+    focused = image * (floor + (1.0 - floor) * envelope)
+    focused[~head_mask] = np.nan
+    return focused
+
+
 def reconstruct_image(
     ranked_fields: list[FieldCandidate],
     antennas_local: np.ndarray,
@@ -2241,6 +2291,7 @@ def reconstruct_image(
     smoothed_counts = uniform_filter(head_mask.astype(float), size=config.smoothing_pixels, mode="nearest")
     smoothed = np.divide(smoothed, smoothed_counts, out=np.zeros_like(smoothed), where=smoothed_counts > 0)
     smoothed[~head_mask] = np.nan
+    smoothed = apply_compact_focus(smoothed, axis_values, side_values, head_mask, config)
     display_image = display_response_image(smoothed, head_mask, config)
     return smoothed, display_image, selected
 
@@ -2788,7 +2839,7 @@ def run_experiment(
             "The article's simulation sampled 1001 frequency points; this reproduction keeps 1001 points but uses the requested 2.0-5.5 GHz band.",
             "The symmetry axis is generated from the run configuration; the default is the line connecting antenna 1 and antenna 9.",
             "Antennas that lie on the selected axis are included through axis-anchored triangular mirror fields when such fields exist.",
-            "The EVSLA display image maps statistical-field squared dissimilarity onto selected anomaly-side regions and distributes it inside each field with channel-path consistency.",
+            "The EVSLA display image maps statistical-field squared dissimilarity onto selected anomaly-side regions, distributes it inside each field with channel-path consistency, and applies a compact anomaly focus prior.",
         ],
     }
 

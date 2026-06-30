@@ -33,6 +33,9 @@ window.EVSLA_RESULTS = {
     "backprojection_power": 2.6,
     "support_prior_weight": 0.08,
     "field_path_width_m": 0.02,
+    "compact_focus_percentile": 90.0,
+    "compact_focus_sigma_m": 0.022,
+    "compact_focus_floor": 0.05,
     "point_backprojection_power": 6.0,
     "random_seed": 20260630,
     "axis_mode": "line",
@@ -416,7 +419,7 @@ window.EVSLA_RESULTS = {
     }
   },
   "field_count_generated": 45,
-  "runtime_total_s": 15.28063650697004,
+  "runtime_total_s": 15.007215789984912,
   "scenarios": [
     {
       "key": "hemorrhage_d50",
@@ -438,15 +441,15 @@ window.EVSLA_RESULTS = {
           -0.04399999999999997
         ],
         "estimated_center_local_m": [
-          -0.04372957607421745,
-          -0.04828150325005526
+          -0.04309440288017502,
+          -0.04716614967896362
         ],
         "target_center_local_m": [
           -0.03,
           -0.038
         ],
-        "localization_error_cm": 1.715256739554231,
-        "size_factor": 0.6600473799907094,
+        "localization_error_cm": 1.5983794503355604,
+        "size_factor": 0.2154321309691899,
         "peak_value": 1.0
       },
       "top_fields": [
@@ -863,7 +866,7 @@ window.EVSLA_RESULTS = {
           ]
         }
       ],
-      "runtime_s": 3.106737408961635
+      "runtime_s": 3.085216748993844
     },
     {
       "key": "hemorrhage_d35",
@@ -881,19 +884,19 @@ window.EVSLA_RESULTS = {
       "array": "../results/hemorrhage_d35.npz",
       "metrics": {
         "peak_local_m": [
-          0.035000000000000114,
+          0.02900000000000011,
           0.04600000000000011
         ],
         "estimated_center_local_m": [
-          0.02938648295553443,
-          0.04713806137265175
+          0.02861031191658949,
+          0.047325524916349046
         ],
         "target_center_local_m": [
           0.028,
           0.044
         ],
-        "localization_error_cm": 0.3430708988608113,
-        "size_factor": 0.8138339294103135,
+        "localization_error_cm": 0.33810644189056027,
+        "size_factor": 0.29934121541528774,
         "peak_value": 1.0
       },
       "top_fields": [
@@ -1310,7 +1313,7 @@ window.EVSLA_RESULTS = {
           ]
         }
       ],
-      "runtime_s": 3.003205101005733
+      "runtime_s": 3.028495564998593
     },
     {
       "key": "hemorrhage_d20",
@@ -1328,19 +1331,19 @@ window.EVSLA_RESULTS = {
       "array": "../results/hemorrhage_d20.npz",
       "metrics": {
         "peak_local_m": [
-          -0.02499999999999994,
-          0.04300000000000011
+          -0.018999999999999934,
+          0.04600000000000011
         ],
         "estimated_center_local_m": [
-          -0.023019235009074882,
-          0.04455881866442302
+          -0.01941498186946493,
+          0.04584351631637208
         ],
         "target_center_local_m": [
           -0.046,
           0.035
         ],
-        "localization_error_cm": 2.4889487215036215,
-        "size_factor": 1.948056503444802,
+        "localization_error_cm": 2.8711409493515045,
+        "size_factor": 0.8594366926962365,
         "peak_value": 1.0
       },
       "top_fields": [
@@ -1813,7 +1816,7 @@ window.EVSLA_RESULTS = {
           ]
         }
       ],
-      "runtime_s": 2.984073005965911
+      "runtime_s": 2.9538253850187175
     },
     {
       "key": "hemorrhage_d10",
@@ -1831,19 +1834,19 @@ window.EVSLA_RESULTS = {
       "array": "../results/hemorrhage_d10.npz",
       "metrics": {
         "peak_local_m": [
-          0.026000000000000106,
-          -0.077
+          0.0200000000000001,
+          -0.074
         ],
         "estimated_center_local_m": [
-          0.026633745069380217,
-          -0.06403802289358564
+          0.02232145407524847,
+          -0.07184832048549969
         ],
         "target_center_local_m": [
           0.048,
           -0.05
         ],
-        "localization_error_cm": 2.5565268168377746,
-        "size_factor": 7.10467665962222,
+        "localization_error_cm": 3.3715528007828657,
+        "size_factor": 2.177239621497132,
         "peak_value": 1.0
       },
       "top_fields": [
@@ -2260,7 +2263,7 @@ window.EVSLA_RESULTS = {
           ]
         }
       ],
-      "runtime_s": 3.097748505009804
+      "runtime_s": 2.9858568450435996
     },
     {
       "key": "ischemic_d35",
@@ -2278,19 +2281,19 @@ window.EVSLA_RESULTS = {
       "array": "../results/ischemic_d35.npz",
       "metrics": {
         "peak_local_m": [
-          -0.03999999999999995,
-          -0.06499999999999999
+          -0.03399999999999995,
+          -0.061999999999999986
         ],
         "estimated_center_local_m": [
-          -0.043081413782429426,
-          -0.06340097249114862
+          -0.029327660869201178,
+          -0.05907302143206388
         ],
         "target_center_local_m": [
           0.02,
           -0.046
         ],
-        "localization_error_cm": 6.543744041775922,
-        "size_factor": 0.37417651926910966,
+        "localization_error_cm": 5.10305988225704,
+        "size_factor": 0.2245059115614658,
         "peak_value": 1.0
       },
       "top_fields": [
@@ -2739,7 +2742,7 @@ window.EVSLA_RESULTS = {
           ]
         }
       ],
-      "runtime_s": 3.0887222660239786
+      "runtime_s": 2.953673460986465
     }
   ],
   "notes": [
@@ -2747,6 +2750,6 @@ window.EVSLA_RESULTS = {
     "The article's simulation sampled 1001 frequency points; this reproduction keeps 1001 points but uses the requested 2.0-5.5 GHz band.",
     "The symmetry axis is generated from the run configuration; the default is the line connecting antenna 1 and antenna 9.",
     "Antennas that lie on the selected axis are included through axis-anchored triangular mirror fields when such fields exist.",
-    "The EVSLA display image maps statistical-field squared dissimilarity onto selected anomaly-side regions and distributes it inside each field with channel-path consistency."
+    "The EVSLA display image maps statistical-field squared dissimilarity onto selected anomaly-side regions, distributes it inside each field with channel-path consistency, and applies a compact anomaly focus prior."
   ]
 };

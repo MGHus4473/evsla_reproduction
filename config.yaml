@@ -24,5 +24,10 @@ real_data:
   support_prior_weight: 0.12
   field_path_width_m: 0.020
 
+  # 紧凑异常聚焦参数。percentile 越高、sigma 越小，量斑越集中。
+  compact_focus_percentile: 90.0
+  compact_focus_sigma_m: 0.022
+  compact_focus_floor: 0.05
+
   # 仅点目标反投影对照模式使用。
   point_backprojection_power: 4.0

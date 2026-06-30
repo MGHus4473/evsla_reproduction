@@ -215,7 +215,7 @@ score = 0.70 * (1 - dCorr_left_right) + 0.30 * (1 - dCorr_to_reference)
 
 ### 5. 图像重建
 
-为保持与论文 EVSLA 一致，`evsla` 模式仍使用统计场不相似度成像，不再使用频域残差相位匹配反投影收缩亮区。统计场是区域级判断；当前实现会在异常侧多边形内部根据参与通道的残差权重和双站连线灵敏度分配像素亮度，避免把整块三角或四边形统计场等权点亮。当前实现步骤为：
+为保持与论文 EVSLA 一致，`evsla` 模式仍使用统计场不相似度成像，不再使用频域残差相位匹配反投影收缩亮区。统计场是区域级判断；当前实现会在异常侧多边形内部根据参与通道的残差权重和双站连线灵敏度分配像素亮度，并用紧凑异常先验把条带尾部压缩为局部量斑，避免把整块三角或四边形统计场等权点亮。当前实现步骤为：
 
 1. 使用 top 统计场确定异常侧区域。
 2. 对异常侧通道残差做归一化，得到统计场内部的通道权重。
@@ -224,6 +224,7 @@ score = 0.70 * (1 - dCorr_left_right) + 0.30 * (1 - dCorr_to_reference)
 5. 多个统计场重叠时分数累加。
 6. 将统计场图像写回 3 mm 网格。
 7. 做 5 像素移动平均。
+8. 从高响应像素自动估计紧凑量斑中心，并用高斯包络压低远离中心的条带尾部。
 
 `matched_channel_response()` 和点目标反投影保留为 `point` 对照模式使用，不属于 EVSLA 主算法。
 
@@ -233,9 +234,11 @@ score = 0.70 * (1 - dCorr_left_right) + 0.30 * (1 - dCorr_to_reference)
 path_weight = channel_path_weight(...)
 field_weight = support_prior_weight + (1 - support_prior_weight) * normalize(path_weight)
 field_image[pixels in anomaly polygon] += anomaly_score^2 * field_weight
+focus_center = weighted_centroid(field_image >= percentile(field_image, compact_focus_percentile))
+field_image *= compact_focus_floor + (1 - compact_focus_floor) * gaussian(focus_center, compact_focus_sigma_m)
 ```
 
-这里的 `anomaly_score` 来自 dCorr 不相似度归一化，因此 color bar 对应归一化后的场约束 squared dissimilarity。`channel_path_weight()` 只使用通道几何和残差权重，不使用频域相位匹配。
+这里的 `anomaly_score` 来自 dCorr 不相似度归一化，因此 color bar 对应归一化后的场约束 squared dissimilarity。`channel_path_weight()` 只使用通道几何和残差权重，不使用频域相位匹配。`focus_center` 由重建图自身的高响应区域估计，不使用仿真目标坐标。
 
 ### 6. 平滑、指标和导出
 

@@ -60,6 +60,8 @@ EVSLA/results/real_runs/<运行编号>/
 - `top_fields`、`max_adaptive_top_fields`：参与真实数据重建的统计场数量。
 - `field_path_width_m`：统计场内部通道路径权重宽度；越大亮区越宽。
 - `support_prior_weight`：保留统计场均匀支持的比例；越大越接近整块统计场显示。
+- `compact_focus_sigma_m`：紧凑异常量斑宽度；越小越集中。
+- `compact_focus_percentile`：用于估计量斑中心的高响应分位；越高越偏向主峰。
 - `point_backprojection_power`：仅点目标反投影对照模式使用。
 
 `EVSLA/仿真数据/parameter_sweep_2.txt` 属于合成测试数据，不再作为真实数据算法优化依据。
@@ -89,4 +91,4 @@ EVSLA/results/real_runs/<运行编号>/
 
 ## 复现范围说明
 
-论文原实验依赖 CST Microwave Studio 和三维 MIDA 头模源文件。本仓库没有这些源文件，因此当前实现不是 CST 全波结果的逐点复刻，而是保留 EVSLA 的关键流程：镜像统计场、时域 dCorr、异常侧判定、统计场排序和统计场成像。EVSLA 模式不加入频域残差相位匹配反投影；仅用统计场内部通道路径一致性把区域级分数分配到像素级。
+论文原实验依赖 CST Microwave Studio 和三维 MIDA 头模源文件。本仓库没有这些源文件，因此当前实现不是 CST 全波结果的逐点复刻，而是保留 EVSLA 的关键流程：镜像统计场、时域 dCorr、异常侧判定、统计场排序和统计场成像。EVSLA 模式不加入频域残差相位匹配反投影；仅用统计场内部通道路径一致性把区域级分数分配到像素级，并用紧凑异常先验把条带尾部压缩成局部量斑。
